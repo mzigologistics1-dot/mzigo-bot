@@ -220,6 +220,15 @@
     .account-bar p { margin: 5px 0; color: var(--muted); }
     .auth-note { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 8px 0 0; }
 
+  
+    .listing-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .listing-form h3, .listing-form .wide, .listing-form .form-message { grid-column: 1 / -1; }
+    .listing-form h3 { margin: 0; }
+    .listing-form input, .listing-form textarea { width: 100%; padding: 12px 13px; border: 1px solid var(--border); border-radius: 9px; background: #0b1728; color: var(--text); font: inherit; }
+    .listing-form textarea { min-height: 82px; resize: vertical; }
+    .listing-form label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
+    .listing-form button { justify-self: start; }
+
   </style>
 </head>
 
@@ -295,6 +304,20 @@
               </div>
               <button class="btn secondary" id="logoutButton" type="button">Sign out</button>
             </div>
+            <form class="listing-form" id="truckForm" hidden>
+              <h3>Publish a truck listing</h3>
+              <label>Pickup / origin<input name="origin" required minlength="2" maxlength="100" placeholder="e.g. Kitwe"></label>
+              <label>Destination<input name="destination" required minlength="2" maxlength="100" placeholder="e.g. Lusaka"></label>
+              <label>Truck type<input name="truck_type" required minlength="2" maxlength="60" placeholder="e.g. Flatbed, tipper, trailer"></label>
+              <label>Total capacity (tonnes)<input name="capacity_tonnes" type="number" min="0.1" max="1000" step="0.1" required></label>
+              <label>Available capacity (tonnes)<input name="available_tonnes" type="number" min="0.1" max="1000" step="0.1" required></label>
+              <label>Asking price (ZMW, optional)<input name="price_zmw" type="number" min="0.01" step="0.01" placeholder="Leave blank for price on request"></label>
+              <label>Departure date (optional)<input name="departure_date" type="date"></label>
+              <label class="wide">Additional details (optional)<textarea name="description" maxlength="1000" placeholder="Cargo restrictions, timing, or other useful details"></textarea></label>
+              <button class="btn primary" type="submit">Publish truck</button>
+              <div class="auth-message form-message" id="truckMessage" role="status" aria-live="polite"></div>
+            </form>
+
           </div>
           <p class="auth-note">Use a password you don't use elsewhere. Mzigo will never ask you to share your password in a message. Account creation does not process payments.</p>
         </div>
@@ -369,11 +392,13 @@
         status.textContent = "Not signed in";
         document.getElementById("signedInName").textContent = "";
         document.getElementById("signedInDetails").textContent = "";
+        document.getElementById("truckForm").hidden = true;
         return;
       }
       document.getElementById("signedInName").textContent = "Welcome, " + user.full_name;
       document.getElementById("signedInDetails").textContent =
         user.phone + " · " + (user.role === "fleet_owner" ? "Fleet owner" : "Trader");
+      document.getElementById("truckForm").hidden = user.role !== "fleet_owner";
       status.textContent = "● Signed in";
       status.style.color = "#35c98b";
     }
@@ -435,6 +460,46 @@
         authMessage("registerMessage", "Account created. You can now sign in.", "success");
       } catch (error) {
         authMessage("registerMessage", error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+
+    document.getElementById("truckForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      authMessage("truckMessage", "Publishing your truck...");
+      button.disabled = true;
+      try {
+        if (!token) throw new Error("Please sign in again before publishing.");
+        const values = Object.fromEntries(new FormData(form).entries());
+        const payload = {
+          origin: values.origin,
+          destination: values.destination,
+          truck_type: values.truck_type,
+          capacity_tonnes: Number(values.capacity_tonnes),
+          available_tonnes: Number(values.available_tonnes),
+          price_zmw: values.price_zmw ? Number(values.price_zmw) : null,
+          departure_date: values.departure_date || null,
+          description: values.description.trim() || null
+        };
+        const response = await fetch(API + "/api/trucks", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await responseMessage(response);
+        form.reset();
+        authMessage("truckMessage", data.message || "Truck listing published.", "success");
+        await loadTrucks();
+      } catch (error) {
+        authMessage("truckMessage", error.message, "error");
       } finally {
         button.disabled = false;
       }
