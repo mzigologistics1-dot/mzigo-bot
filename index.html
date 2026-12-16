@@ -205,6 +205,21 @@
       .nav { min-height: 65px; }
       .brand { font-size: 21px; }
     }
+  
+    .account-section { padding: 30px 0 10px; }
+    .account-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .auth-form { display: grid; gap: 10px; }
+    .auth-form h3 { margin: 0 0 4px; }
+    .auth-form input, .auth-form select { width: 100%; padding: 12px 13px; border: 1px solid var(--border); border-radius: 9px; background: #0b1728; color: var(--text); font: inherit; }
+    .auth-form input:focus, .auth-form select:focus { outline: 2px solid var(--yellow); border-color: transparent; }
+    .auth-message { min-height: 20px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .auth-message.error { color: #ff8585; }
+    .auth-message.success { color: var(--green); }
+    .account-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .account-bar p { margin: 5px 0; color: var(--muted); }
+    .auth-note { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 8px 0 0; }
+
   </style>
 </head>
 
@@ -239,6 +254,52 @@
         </div>
       </div>
     </div>
+
+    
+    <section class="account-section" id="account">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <h2>Your Mzigo account</h2>
+            <p class="muted">Sign in to manage your freight activity.</p>
+          </div>
+          <div class="status" id="accountStatus" aria-live="polite">Not signed in</div>
+        </div>
+        <div class="account-panel">
+          <div id="authForms" class="account-grid">
+            <form class="auth-form" id="loginForm">
+              <h3>Welcome back</h3>
+              <input name="phone" type="tel" autocomplete="tel" placeholder="Zambian phone number" required>
+              <input name="password" type="password" autocomplete="current-password" placeholder="Password" required>
+              <button class="btn primary" type="submit">Sign in</button>
+              <div class="auth-message" id="loginMessage" role="status" aria-live="polite"></div>
+            </form>
+            <form class="auth-form" id="registerForm">
+              <h3>Create an account</h3>
+              <input name="full_name" type="text" autocomplete="name" minlength="2" maxlength="120" placeholder="Full name" required>
+              <input name="phone" type="tel" autocomplete="tel" minlength="9" maxlength="20" placeholder="Zambian phone number" required>
+              <input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="Create a password (10+ characters)" required>
+              <select name="role" required aria-label="Account type">
+                <option value="trader">I'm a trader — I need transport</option>
+                <option value="fleet_owner">I'm a fleet owner — I have trucks</option>
+              </select>
+              <button class="btn secondary" type="submit">Create account</button>
+              <div class="auth-message" id="registerMessage" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+          <div id="signedInPanel" hidden>
+            <div class="account-bar">
+              <div>
+                <strong id="signedInName"></strong>
+                <p id="signedInDetails"></p>
+              </div>
+              <button class="btn secondary" id="logoutButton" type="button">Sign out</button>
+            </div>
+          </div>
+          <p class="auth-note">Use a password you don't use elsewhere. Mzigo will never ask you to share your password in a message. Account creation does not process payments.</p>
+        </div>
+      </div>
+    </section>
 
     <section id="network">
       <div class="container">
@@ -279,6 +340,120 @@
       element.textContent = value;
       return element;
     }
+
+
+    const TOKEN_KEY = "mzigo_session_token";
+
+    function authMessage(id, message, type = "") {
+      const target = document.getElementById(id);
+      target.textContent = message;
+      target.className = "auth-message" + (type ? " " + type : "");
+    }
+
+    async function responseMessage(response) {
+      let data = {};
+      try { data = await response.json(); } catch (_) {}
+      if (response.ok) return data;
+      const detail = data.detail;
+      const message = Array.isArray(detail)
+        ? detail.map(item => item.msg || "Invalid input").join(" ")
+        : (detail || data.message || "Something went wrong.");
+      throw new Error(message);
+    }
+
+    function setSignedIn(user) {
+      document.getElementById("authForms").hidden = Boolean(user);
+      document.getElementById("signedInPanel").hidden = !user;
+      const status = document.getElementById("accountStatus");
+      if (!user) {
+        status.textContent = "Not signed in";
+        document.getElementById("signedInName").textContent = "";
+        document.getElementById("signedInDetails").textContent = "";
+        return;
+      }
+      document.getElementById("signedInName").textContent = "Welcome, " + user.full_name;
+      document.getElementById("signedInDetails").textContent =
+        user.phone + " · " + (user.role === "fleet_owner" ? "Fleet owner" : "Trader");
+      status.textContent = "● Signed in";
+      status.style.color = "#35c98b";
+    }
+
+    async function restoreSession() {
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      if (!token) return;
+      try {
+        const response = await fetch(API + "/api/me", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        const user = await responseMessage(response);
+        setSignedIn(user);
+      } catch (_) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        setSignedIn(null);
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button[type=submit]");
+      authMessage("loginMessage", "Signing in...");
+      button.disabled = true;
+      try {
+        const payload = Object.fromEntries(new FormData(form).entries());
+        const response = await fetch(API + "/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await responseMessage(response);
+        sessionStorage.setItem(TOKEN_KEY, data.access_token);
+        setSignedIn(data.user);
+        form.reset();
+      } catch (error) {
+        authMessage("loginMessage", error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button[type=submit]");
+      authMessage("registerMessage", "Creating your account...");
+      button.disabled = true;
+      try {
+        const payload = Object.fromEntries(new FormData(form).entries());
+        const response = await fetch(API + "/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        await responseMessage(response);
+        form.reset();
+        authMessage("registerMessage", "Account created. You can now sign in.", "success");
+      } catch (error) {
+        authMessage("registerMessage", error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      try {
+        if (token) {
+          await fetch(API + "/api/auth/logout", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + token }
+          });
+        }
+      } finally {
+        sessionStorage.removeItem(TOKEN_KEY);
+        setSignedIn(null);
+      }
+    });
 
     async function checkAPI() {
       const status = document.getElementById("apiStatus");
@@ -387,6 +562,7 @@
     }
 
     checkAPI();
+    restoreSession();
     loadTrucks();
   </script>
 </body>
