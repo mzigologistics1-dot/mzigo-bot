@@ -27,6 +27,7 @@ For production:
 from __future__ import annotations
 
 import os
+import json
 import re
 import hmac
 import hashlib
@@ -564,6 +565,53 @@ def signup_page():
 @app.get("/login", include_in_schema=False)
 def login_page():
     return FileResponse(os.path.join(os.path.dirname(__file__), "login.html"))
+
+
+
+# ============================================================
+# ZAMBIA PLACE DIRECTORY
+# ============================================================
+
+PLACES_FILE = os.path.join(os.path.dirname(__file__), "zambia_places.json")
+try:
+    with open(PLACES_FILE, "r", encoding="utf-8") as places_handle:
+        ZAMBIA_PLACE_DATA = json.load(places_handle)
+    ZAMBIA_PLACES = ZAMBIA_PLACE_DATA.get("places", [])
+except (OSError, json.JSONDecodeError):
+    logger.exception("Could not load the Zambia place directory.")
+    ZAMBIA_PLACE_DATA = {"attribution": "", "coverage": "", "places": []}
+    ZAMBIA_PLACES = []
+
+
+@app.get("/api/places")
+def search_zambia_places(
+    q: str = Query(..., min_length=2, max_length=100),
+    limit: int = Query(default=15, ge=1, le=30),
+):
+    """Search Zambia provinces, districts, constituencies and wards."""
+    needle = " ".join(q.casefold().split())
+    matches = []
+    for place in ZAMBIA_PLACES:
+        name = place.get("name", "")
+        parent = " / ".join(place.get("parent", []))
+        searchable = (name + " " + parent).casefold()
+        if needle in searchable:
+            matches.append({
+                "id": place["id"],
+                "name": name,
+                "type": place.get("type"),
+                "parent": place.get("parent", []),
+                "latitude": place.get("lat"),
+                "longitude": place.get("lon"),
+            })
+            if len(matches) >= limit:
+                break
+    return {
+        "count": len(matches),
+        "results": matches,
+        "coverage": ZAMBIA_PLACE_DATA.get("coverage", ""),
+        "attribution": ZAMBIA_PLACE_DATA.get("attribution", ""),
+    }
 
 
 @app.get("/api/health")
