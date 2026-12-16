@@ -556,6 +556,16 @@ def root():
     )
 
 
+@app.get("/signup", include_in_schema=False)
+def signup_page():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "signup.html"))
+
+
+@app.get("/login", include_in_schema=False)
+def login_page():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "login.html"))
+
+
 @app.get("/api/health")
 def health():
     return {
