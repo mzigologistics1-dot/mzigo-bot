@@ -240,6 +240,45 @@
     .booking-item { padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: #0b1728; }
     .booking-item p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 
+  
+    /* Mzigo visual refresh */
+    :root{--bg:#07101d;--panel:#0d1b2b;--panel2:#14283b;--yellow:#f5c400;--text:#f7f9fc;--muted:#a7b5c5;--border:#203449;--green:#35d39a}
+    body{background:radial-gradient(ellipse at 80% -10%,#18334a 0,transparent 42%),var(--bg);letter-spacing:-.01em}
+    header{background:rgba(7,16,29,.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08)}
+    .container{width:min(100% - 40px,1180px)}
+    .nav{min-height:82px}
+    .brand{font-size:23px;letter-spacing:-.05em}
+    .brand-mark{border-radius:12px;padding:9px 13px;box-shadow:0 8px 24px #f5c40022}
+    .hero{padding:104px 0 88px;background:radial-gradient(ellipse at 92% 35%,#f5c40012,transparent 35%),linear-gradient(135deg,#0b1b2c 0%,#07101d 65%)}
+    .tag{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #f5c40044;border-radius:99px;background:#f5c4000c;letter-spacing:1.6px}
+    .tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--yellow);box-shadow:0 0 12px var(--yellow)}
+    h1{font-size:clamp(42px,7.5vw,78px);letter-spacing:-.065em;line-height:1.02;max-width:850px;margin:25px 0}
+    h1 span{background:linear-gradient(90deg,#ffd943,#f5c400 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{font-size:16px;max-width:620px;color:#b4c0ce;line-height:1.85}
+    .actions{gap:14px;margin-top:34px}
+    .btn{border-radius:12px;padding:15px 21px;transition:transform .18s,filter .18s,background .18s}
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .primary{box-shadow:0 10px 30px #f5c40020}
+    .secondary{background:#102236;border-color:#2b4055}
+    section{padding:52px 0 76px}
+    h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.04em}
+    .section-heading{margin-bottom:26px}
+    .truck,.account-panel{background:linear-gradient(155deg,#102236,#0b1929);border:1px solid #263b50;border-radius:20px;box-shadow:0 16px 45px #00000020}
+    .truck{padding:23px;transition:transform .2s,border-color .2s}
+    .truck:hover{transform:translateY(-4px);border-color:#f5c40077}
+    .route{font-size:15px;padding:12px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+    .price{color:#ffe071}
+    .account-panel{padding:26px}
+    .auth-form input,.auth-form select,.listing-form input,.listing-form textarea,.booking-form input{background:#071522;border-color:#2a4055;border-radius:11px;padding:13px 14px}
+    .auth-form input:focus,.auth-form select:focus,.listing-form input:focus,.listing-form textarea:focus{outline:2px solid #f5c40077}
+    .empty{background:#0d1b2b;border-color:#2a4055;border-radius:18px}
+    footer{background:#050c15;border-color:#1b2b3b;padding:32px 0}
+    .nav-links{display:flex;align-items:center;gap:10px}
+    .nav-links a{color:#c4ced9;text-decoration:none;font-size:13px;font-weight:700;padding:10px 12px;border-radius:9px}
+    .nav-links a:hover{background:#ffffff0b;color:#fff}
+    .auth-choices{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+    @media(max-width:650px){.container{width:min(100% - 28px,1180px)}.hero{padding:72px 0 64px}.nav{min-height:68px}.nav-links a{padding:8px 7px;font-size:12px}.brand{font-size:19px}section{padding:40px 0 58px}}
+
   </style>
 </head>
 
@@ -250,7 +289,7 @@
         <span class="brand-mark">M</span>
         <span>Mzigo<span> Logistics</span></span>
       </div>
-      <div class="status" id="apiStatus">Connecting to Mzigo API...</div>
+      <nav class="nav-links"><a href="#network">Find transport</a><a href="/login">Sign in</a><a class="btn primary" style="padding:10px 14px" href="/signup">Get started</a></nav><div class="status" id="apiStatus">Connecting to Mzigo API...</div>
     </div>
   </header>
 
@@ -286,26 +325,12 @@
           <div class="status" id="accountStatus" aria-live="polite">Not signed in</div>
         </div>
         <div class="account-panel">
-          <div id="authForms" class="account-grid">
-            <form class="auth-form" id="loginForm">
-              <h3>Welcome back</h3>
-              <input name="phone" type="tel" autocomplete="tel" placeholder="Zambian phone number" required>
-              <input name="password" type="password" autocomplete="current-password" placeholder="Password" required>
-              <button class="btn primary" type="submit">Sign in</button>
-              <div class="auth-message" id="loginMessage" role="status" aria-live="polite"></div>
-            </form>
-            <form class="auth-form" id="registerForm">
-              <h3>Create an account</h3>
-              <input name="full_name" type="text" autocomplete="name" minlength="2" maxlength="120" placeholder="Full name" required>
-              <input name="phone" type="tel" autocomplete="tel" minlength="9" maxlength="20" placeholder="Zambian phone number" required>
-              <input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" placeholder="Create a password (10+ characters)" required>
-              <select name="role" required aria-label="Account type">
-                <option value="trader">I'm a trader — I need transport</option>
-                <option value="fleet_owner">I'm a fleet owner — I have trucks</option>
-              </select>
-              <button class="btn secondary" type="submit">Create account</button>
-              <div class="auth-message" id="registerMessage" role="status" aria-live="polite"></div>
-            </form>
+          <div id="authForms">
+            <p class="muted">Manage your freight activity with a secure Mzigo account.</p>
+            <div class="auth-choices">
+              <a class="btn primary" href="/login" style="text-decoration:none">Sign in</a>
+              <a class="btn secondary" href="/signup" style="text-decoration:none">Create account</a>
+            </div>
           </div>
           <div id="signedInPanel" hidden>
             <div class="account-bar">
@@ -440,54 +465,6 @@
         setSignedIn(null);
       }
     }
-
-    document.getElementById("loginForm").addEventListener("submit", async event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const button = form.querySelector("button[type=submit]");
-      authMessage("loginMessage", "Signing in...");
-      button.disabled = true;
-      try {
-        const payload = Object.fromEntries(new FormData(form).entries());
-        const response = await fetch(API + "/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await responseMessage(response);
-        sessionStorage.setItem(TOKEN_KEY, data.access_token);
-        setSignedIn(data.user);
-        form.reset();
-      } catch (error) {
-        authMessage("loginMessage", error.message, "error");
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    document.getElementById("registerForm").addEventListener("submit", async event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const button = form.querySelector("button[type=submit]");
-      authMessage("registerMessage", "Creating your account...");
-      button.disabled = true;
-      try {
-        const payload = Object.fromEntries(new FormData(form).entries());
-        const response = await fetch(API + "/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        await responseMessage(response);
-        form.reset();
-        authMessage("registerMessage", "Account created. You can now sign in.", "success");
-      } catch (error) {
-        authMessage("registerMessage", error.message, "error");
-      } finally {
-        button.disabled = false;
-      }
-    });
-
 
     document.getElementById("truckForm").addEventListener("submit", async event => {
       event.preventDefault();
