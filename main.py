@@ -245,6 +245,22 @@ class Booking(Base):
     truck = relationship("Truck")
 
 
+class TruckLocation(Base):
+    __tablename__ = "truck_locations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    booking_id = Column(Integer, ForeignKey("bookings.id"), unique=True, nullable=False, index=True)
+    truck_id = Column(Integer, ForeignKey("trucks.id"), nullable=False, index=True)
+    updated_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    latitude = Column(Float, nullable=False)
+    longitude = Column(Float, nullable=False)
+    accuracy_m = Column(Float, nullable=True)
+    heading = Column(Float, nullable=True)
+    speed_mps = Column(Float, nullable=True)
+    sharing = Column(Boolean, default=True, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
 Base.metadata.create_all(bind=engine)
 
 
@@ -501,6 +517,14 @@ class BookingCreateRequest(BaseModel):
     quantity_tonnes: float = Field(gt=0, le=1000)
 
 
+class LocationUpdateRequest(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    accuracy_m: Optional[float] = Field(default=None, ge=0, le=100000)
+    heading: Optional[float] = Field(default=None, ge=0, le=360)
+    speed_mps: Optional[float] = Field(default=None, ge=0, le=150)
+
+
 class EstimateRequest(BaseModel):
     origin: str = Field(min_length=2, max_length=100)
     destination: str = Field(min_length=2, max_length=100)
@@ -555,6 +579,11 @@ def root():
     return FileResponse(
         os.path.join(os.path.dirname(__file__), "index.html")
     )
+
+
+@app.get("/tracking", include_in_schema=False)
+def tracking_page():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "tracking.html"))
 
 
 @app.get("/signup", include_in_schema=False)
@@ -1058,6 +1087,142 @@ def list_bookings(
             for booking in bookings
         ],
     }
+
+
+@app.get("/api/bookings/{booking_id}/tracking")
+def get_booking_tracking(
+    booking_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    booking = db.query(Booking).filter(Booking.id == booking_id).first()
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found.")
+
+    truck = db.query(Truck).filter(Truck.id == booking.truck_id).first()
+    if not truck:
+        raise HTTPException(status_code=404, detail="Truck listing not found.")
+
+    allowed = (
+        current_user.role == "trader" and booking.trader_id == current_user.id
+    ) or (
+        current_user.role == "fleet_owner" and truck.owner_id == current_user.id
+    )
+    if not allowed:
+        raise HTTPException(status_code=403, detail="You cannot view this journey.")
+
+    location = db.query(TruckLocation).filter(
+        TruckLocation.booking_id == booking.id
+    ).first()
+
+    destination = next((
+        place for place in ZAMBIA_PLACES
+        if place.get("name", "").casefold() == truck.destination.casefold()
+        and place.get("lat") is not None
+        and place.get("lon") is not None
+    ), None)
+
+    return {
+        "booking_id": booking.id,
+        "truck_id": truck.id,
+        "origin": truck.origin,
+        "destination": truck.destination,
+        "status": booking.status,
+        "sharing": bool(location and location.sharing),
+        "location": ({
+            "latitude": location.latitude,
+            "longitude": location.longitude,
+            "accuracy_m": location.accuracy_m,
+            "heading": location.heading,
+            "speed_mps": location.speed_mps,
+            "updated_at": normalize_datetime(location.updated_at).isoformat(),
+        } if location else None),
+        "destination_coordinates": ({
+            "latitude": destination["lat"],
+            "longitude": destination["lon"],
+        } if destination else None),
+        "eta_source": "OpenStreetMap OSRM road routing" if destination else None,
+    }
+
+
+@app.post("/api/bookings/{booking_id}/location")
+def update_booking_location(
+    booking_id: int,
+    payload: LocationUpdateRequest,
+    current_user: User = Depends(require_role("fleet_owner")),
+    db: Session = Depends(get_db),
+):
+    booking = db.query(Booking).filter(Booking.id == booking_id).first()
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found.")
+
+    truck = db.query(Truck).filter(
+        Truck.id == booking.truck_id,
+        Truck.owner_id == current_user.id,
+    ).first()
+    if not truck:
+        raise HTTPException(
+            status_code=403,
+            detail="Only the fleet owner of this truck can share its location.",
+        )
+
+    location = db.query(TruckLocation).filter(
+        TruckLocation.booking_id == booking.id
+    ).first()
+    if location is None:
+        location = TruckLocation(
+            booking_id=booking.id,
+            truck_id=truck.id,
+            updated_by=current_user.id,
+        )
+        db.add(location)
+
+    location.latitude = payload.latitude
+    location.longitude = payload.longitude
+    location.accuracy_m = payload.accuracy_m
+    location.heading = payload.heading
+    location.speed_mps = payload.speed_mps
+    location.updated_by = current_user.id
+    location.sharing = True
+    location.updated_at = utc_now()
+    db.commit()
+
+    return {
+        "message": "Live location shared.",
+        "booking_id": booking.id,
+        "updated_at": location.updated_at.isoformat(),
+    }
+
+
+@app.delete("/api/bookings/{booking_id}/location")
+def stop_booking_location(
+    booking_id: int,
+    current_user: User = Depends(require_role("fleet_owner")),
+    db: Session = Depends(get_db),
+):
+    booking = db.query(Booking).filter(Booking.id == booking_id).first()
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found.")
+
+    truck = db.query(Truck).filter(
+        Truck.id == booking.truck_id,
+        Truck.owner_id == current_user.id,
+    ).first()
+    if not truck:
+        raise HTTPException(
+            status_code=403,
+            detail="Only the fleet owner of this truck can stop location sharing.",
+        )
+
+    location = db.query(TruckLocation).filter(
+        TruckLocation.booking_id == booking.id
+    ).first()
+    if location:
+        location.sharing = False
+        location.updated_at = utc_now()
+        db.commit()
+
+    return {"message": "Location sharing stopped."}
 
 
 # ============================================================
