@@ -706,6 +706,11 @@
           item.appendChild(makeText("p", "", "Cargo: " + booking.quantity_tonnes + " tonnes"));
           item.appendChild(makeText("p", "", "Status: " + displayValue(booking.status)));
           item.appendChild(makeText("p", "", "Payment: " + displayValue(booking.payment_status, "Not specified")));
+          const trackLink = document.createElement("a");
+          trackLink.href = "/tracking?booking_id=" + encodeURIComponent(booking.id);
+          trackLink.textContent = "View journey tracking →";
+          trackLink.style.cssText = "display:inline-block;margin-top:10px;color:#f5c400;font-weight:700;text-decoration:none;font-size:13px";
+          item.appendChild(trackLink);
           list.appendChild(item);
         });
       } catch (error) {
