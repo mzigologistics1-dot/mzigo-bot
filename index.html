@@ -340,10 +340,11 @@
               </div>
               <button class="btn secondary" id="logoutButton" type="button">Sign out</button>
             </div>
+            <datalist id="placeSuggestions"></datalist>
             <form class="listing-form" id="truckForm" hidden>
               <h3>Publish a truck listing</h3>
-              <label>Pickup / origin<input name="origin" required minlength="2" maxlength="100" placeholder="e.g. Kitwe"></label>
-              <label>Destination<input name="destination" required minlength="2" maxlength="100" placeholder="e.g. Lusaka"></label>
+              <label>Pickup / origin<input name="origin" list="placeSuggestions" required minlength="2" maxlength="100" placeholder="Search any Zambia place"></label>
+              <label>Destination<input name="destination" list="placeSuggestions" required minlength="2" maxlength="100" placeholder="Search any Zambia place"></label>
               <label>Truck type<input name="truck_type" required minlength="2" maxlength="60" placeholder="e.g. Flatbed, tipper, trailer"></label>
               <label>Total capacity (tonnes)<input name="capacity_tonnes" type="number" min="0.1" max="1000" step="0.1" required></label>
               <label>Available capacity (tonnes)<input name="available_tonnes" type="number" min="0.1" max="1000" step="0.1" required></label>
@@ -465,6 +466,32 @@
         setSignedIn(null);
       }
     }
+
+
+    // Search the Zambia administrative gazetteer while the fleet owner types.
+    let placeSearchTimer;
+    async function suggestZambiaPlaces(input) {
+      const query = input.value.trim();
+      if (query.length < 2) return;
+      clearTimeout(placeSearchTimer);
+      placeSearchTimer = setTimeout(async () => {
+        try {
+          const response = await fetch(API + "/api/places?q=" + encodeURIComponent(query) + "&limit=20");
+          if (!response.ok) return;
+          const data = await response.json();
+          const list = document.getElementById("placeSuggestions");
+          list.replaceChildren();
+          for (const place of data.results || []) {
+            const option = document.createElement("option");
+            option.value = place.name;
+            option.label = [place.name, ...(place.parent || [])].join(" · ");
+            list.appendChild(option);
+          }
+        } catch (_) {}
+      }, 250);
+    }
+    document.querySelectorAll('#truckForm input[name="origin"], #truckForm input[name="destination"]')
+      .forEach(input => input.addEventListener("input", () => suggestZambiaPlaces(input)));
 
     document.getElementById("truckForm").addEventListener("submit", async event => {
       event.preventDefault();
