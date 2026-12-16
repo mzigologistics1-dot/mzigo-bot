@@ -228,6 +228,17 @@
     .listing-form textarea { min-height: 82px; resize: vertical; }
     .listing-form label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
     .listing-form button { justify-self: start; }
+    .booking-actions { margin-top: 16px; display: grid; gap: 10px; }
+    .booking-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+    .booking-form label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
+    .booking-form input { min-width: 0; width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 9px; background: #0b1728; color: var(--text); font: inherit; }
+    .booking-message { min-height: 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .booking-message.error { color: #ff8585; }
+    .booking-message.success { color: var(--green); }
+    .my-bookings { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+    .booking-list { display: grid; gap: 10px; margin-top: 12px; }
+    .booking-item { padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: #0b1728; }
+    .booking-item p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 
   </style>
 </head>
@@ -317,6 +328,12 @@
               <button class="btn primary" type="submit">Publish truck</button>
               <div class="auth-message form-message" id="truckMessage" role="status" aria-live="polite"></div>
             </form>
+            <div class="my-bookings">
+              <button class="btn secondary" id="myBookingsButton" type="button">My bookings</button>
+              <div id="myBookingsPanel" hidden>
+                <div class="booking-list" id="myBookingsList"></div>
+              </div>
+            </div>
 
           </div>
           <p class="auth-note">Use a password you don't use elsewhere. Mzigo will never ask you to share your password in a message. Account creation does not process payments.</p>
@@ -366,6 +383,7 @@
 
 
     const TOKEN_KEY = "mzigo_session_token";
+    let currentUser = null;
 
     function authMessage(id, message, type = "") {
       const target = document.getElementById(id);
@@ -385,6 +403,7 @@
     }
 
     function setSignedIn(user) {
+      currentUser = user || null;
       document.getElementById("authForms").hidden = Boolean(user);
       document.getElementById("signedInPanel").hidden = !user;
       const status = document.getElementById("accountStatus");
@@ -393,12 +412,16 @@
         document.getElementById("signedInName").textContent = "";
         document.getElementById("signedInDetails").textContent = "";
         document.getElementById("truckForm").hidden = true;
+        document.querySelector(".my-bookings").hidden = true;
+        document.getElementById("myBookingsPanel").hidden = true;
         return;
       }
       document.getElementById("signedInName").textContent = "Welcome, " + user.full_name;
       document.getElementById("signedInDetails").textContent =
         user.phone + " · " + (user.role === "fleet_owner" ? "Fleet owner" : "Trader");
       document.getElementById("truckForm").hidden = user.role !== "fleet_owner";
+      document.querySelector(".my-bookings").hidden = false;
+      document.getElementById("myBookingsPanel").hidden = true;
       status.textContent = "● Signed in";
       status.style.color = "#35c98b";
     }
@@ -581,8 +604,116 @@
             : "K" + Number(price).toLocaleString("en-ZM"))
       );
 
+      const bookingActions = document.createElement("div");
+      bookingActions.className = "booking-actions";
+      if (currentUser && currentUser.role === "trader") {
+        const form = document.createElement("form");
+        form.className = "booking-form";
+        const label = document.createElement("label");
+        label.textContent = "Cargo quantity (tonnes)";
+        const input = document.createElement("input");
+        input.type = "number";
+        input.name = "quantity_tonnes";
+        input.min = "0.1";
+        input.max = String(Number(truck.available_tonnes ?? truck.capacity_tonnes ?? 0));
+        input.step = "0.1";
+        input.required = true;
+        input.placeholder = "e.g. 2";
+        label.appendChild(input);
+        const submit = document.createElement("button");
+        submit.className = "btn primary";
+        submit.type = "submit";
+        submit.textContent = "Book truck";
+        const message = makeText("div", "booking-message", "");
+        message.setAttribute("role", "status");
+        message.setAttribute("aria-live", "polite");
+        form.append(label, submit);
+        form.addEventListener("submit", async event => {
+          event.preventDefault();
+          const token = sessionStorage.getItem(TOKEN_KEY);
+          const quantity = Number(input.value);
+          const available = Number(truck.available_tonnes ?? truck.capacity_tonnes ?? 0);
+          message.className = "booking-message";
+          message.textContent = "Sending booking request...";
+          submit.disabled = true;
+          try {
+            if (!token) throw new Error("Your session has expired. Please sign in again.");
+            if (!Number.isFinite(quantity) || quantity <= 0 || quantity > available) {
+              throw new Error("Enter a quantity greater than zero and no more than " + available + " tonnes.");
+            }
+            const response = await fetch(API + "/api/bookings", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+              },
+              body: JSON.stringify({ truck_id: Number(truck.id), quantity_tonnes: quantity })
+            });
+            const data = await responseMessage(response);
+            message.className = "booking-message success";
+            message.textContent = data.message || "Booking request submitted.";
+            input.value = "";
+            await loadTrucks();
+            if (!document.getElementById("myBookingsPanel").hidden) await loadMyBookings();
+          } catch (error) {
+            message.className = "booking-message error";
+            message.textContent = error.message;
+          } finally {
+            submit.disabled = false;
+          }
+        });
+        bookingActions.append(form, message);
+      } else if (!currentUser) {
+        const signIn = document.createElement("button");
+        signIn.type = "button";
+        signIn.className = "btn secondary";
+        signIn.textContent = "Sign in as a trader to book";
+        signIn.addEventListener("click", () => {
+          document.getElementById("account").scrollIntoView({ behavior: "smooth" });
+        });
+        bookingActions.appendChild(signIn);
+      }
+      if (bookingActions.childElementCount) card.appendChild(bookingActions);
+
       return card;
     }
+
+    async function loadMyBookings() {
+      const list = document.getElementById("myBookingsList");
+      list.replaceChildren(makeText("div", "muted", "Loading your bookings..."));
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      try {
+        if (!token) throw new Error("Please sign in to view bookings.");
+        const response = await fetch(API + "/api/bookings", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        const data = await responseMessage(response);
+        const bookings = Array.isArray(data) ? data : (data.bookings || []);
+        list.replaceChildren();
+        if (!bookings.length) {
+          list.appendChild(makeText("div", "muted", "You don't have any bookings yet."));
+          return;
+        }
+        bookings.forEach(booking => {
+          const item = document.createElement("article");
+          item.className = "booking-item";
+          item.appendChild(makeText("strong", "", "Booking #" + booking.id));
+          item.appendChild(makeText("p", "", "Truck listing: #" + booking.truck_id));
+          item.appendChild(makeText("p", "", "Cargo: " + booking.quantity_tonnes + " tonnes"));
+          item.appendChild(makeText("p", "", "Status: " + displayValue(booking.status)));
+          item.appendChild(makeText("p", "", "Payment: " + displayValue(booking.payment_status, "Not specified")));
+          list.appendChild(item);
+        });
+      } catch (error) {
+        list.replaceChildren(makeText("div", "booking-message error", error.message));
+      }
+    }
+
+    document.getElementById("myBookingsButton").addEventListener("click", async () => {
+      const panel = document.getElementById("myBookingsPanel");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) await loadMyBookings();
+    });
 
     async function loadTrucks() {
       const list = document.getElementById("truckList");
