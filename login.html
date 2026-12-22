@@ -1,7 +1,29 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07101d"><title>Sign in to Mzigo</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f26b0a"><title>Sign in | Mzigo Logistics ZM</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
 :root{color-scheme:dark;--bg:#07101d;--panel:#102236;--line:#2a4055;--yellow:#f5c400;--muted:#a7b5c5}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#18334a,transparent 45%),var(--bg);font-family:"Plus Jakarta Sans",sans-serif;color:#f7f9fc;display:grid;place-items:center;padding:24px}.shell{width:min(100%,460px)}.brand{font-size:23px;font-weight:800;letter-spacing:-1px;margin-bottom:30px}.mark{display:inline-grid;place-items:center;background:var(--yellow);color:#111827;border-radius:10px;width:38px;height:38px;margin-right:9px}.panel{background:linear-gradient(155deg,#102236,#0b1929);border:1px solid #263b50;border-radius:22px;padding:30px;box-shadow:0 24px 70px #0005}.eyebrow{color:var(--yellow);font-size:11px;font-weight:800;letter-spacing:1.8px}h1{font-size:30px;letter-spacing:-1.3px;margin:10px 0}p{color:var(--muted);font-size:14px;line-height:1.7}form{display:grid;gap:13px;margin-top:24px}label{font-size:12px;color:#c5d0dc;display:grid;gap:7px}input,select{width:100%;padding:14px;border:1px solid var(--line);border-radius:11px;background:#071522;color:white;font:inherit}input:focus,select:focus{outline:2px solid #f5c40088}.btn{border:0;border-radius:11px;padding:15px;font:inherit;font-weight:800;cursor:pointer;background:var(--yellow);color:#111827;margin-top:5px}.msg{min-height:20px;font-size:13px;color:var(--muted)}.error{color:#ff9292}.success{color:#35d39a}.foot{text-align:center;margin-top:20px;font-size:13px}.foot a{color:var(--yellow);text-decoration:none;font-weight:700}.back{display:inline-block;margin-top:22px;color:#c3cfdb;text-decoration:none;font-size:13px}
-</style></head><body><main class="shell"><div class="brand"><span class="mark">M</span>Mzigo Logistics</div><section class="panel"><div class="eyebrow">ZAMBIA'S FREIGHT NETWORK</div><h1>Welcome back</h1><p>Sign in to manage bookings, trucks and freight activity.</p><form id="authForm">
+
+/* Mzigo brand-aligned authentication refresh */
+:root{color-scheme:light;--bg:#f5f5f3;--panel:#fff;--line:#dedad5;--yellow:#f26b0a;--muted:#686868}
+body{background:linear-gradient(135deg,#fff 0%,#fff 60%,#fff1e7 100%);color:#171717;padding:22px}
+.shell{width:min(100%,470px)}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:900;letter-spacing:-.7px;margin-bottom:22px;color:#171717;text-decoration:none}
+.brand b{color:#f26b0a}
+.mark{flex:0 0 42px;width:42px;height:42px;border-radius:6px;background:#f26b0a;color:#fff;margin:0;font-size:20px}
+.panel{background:#fff;border:1px solid #e7e2dc;border-radius:14px;padding:clamp(22px,5vw,32px);box-shadow:0 18px 55px #1717170d}
+.eyebrow{color:#d95700;letter-spacing:1.5px}
+h1{color:#171717;font-size:clamp(27px,6vw,32px);letter-spacing:-1.1px}
+p{color:#686868}
+label{color:#383838;font-size:13px;font-weight:700}
+input,select{background:#fff;color:#171717;border:1px solid #dcd7d1;border-radius:8px;padding:14px;font-size:15px}
+input::placeholder{color:#999}
+input:focus,select:focus{outline:2px solid #f26b0a55;border-color:#f26b0a}
+.btn{background:#f26b0a;color:#fff;border-radius:8px;padding:15px;transition:background .15s,transform .15s}
+.btn:hover{background:#d95700}.btn:focus-visible,a:focus-visible{outline:3px solid #f26b0a88;outline-offset:3px}
+.btn:disabled{opacity:.65;cursor:wait}
+.msg{color:#686868;line-height:1.5}.error{color:#b42318}.success{color:#18875b}
+.foot{color:#686868}.foot a{color:#d95700}.back{color:#555}
+@media(max-width:420px){body{padding:16px}.brand{margin-bottom:16px}.panel{padding:22px}}
+</style></head><body><main class="shell"><a class="brand" href="/" aria-label="Mzigo Logistics home"><span class="mark">M</span><span>MZIGO <b>LOGISTICS ZM</b></span></a><section class="panel"><div class="eyebrow">ZAMBIA'S FREIGHT NETWORK</div><h1>Welcome back</h1><p>Sign in to manage bookings, trucks and freight activity.</p><form id="authForm">
 
 <label>Phone number<input name="phone" type="tel" autocomplete="tel" required placeholder="e.g. 0971234567"></label>
 <label>Password<input name="password" type="password" autocomplete="current-password"  required placeholder="Your password"></label>
