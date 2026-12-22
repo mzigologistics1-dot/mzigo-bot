@@ -72,7 +72,7 @@ button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:
 <div class="panel-head"><div><h2>Ask Mzigo AI</h2><p class="sub">A logistics assistant for traders and fleet owners.</p></div></div>
 <form id="assistantForm" class="grid-form">
 <div class="field wide"><label for="assistantQuestion">Your question</label><textarea id="assistantQuestion" maxlength="2000" required placeholder="Ask about bookings, routes, listings or how Mzigo works…"></textarea></div>
-<div class="field wide"><button class="btn primary" id="assistantButton" type="submit">Ask Mzigo AI</button><div class="message" id="assistantMessage" role="status" aria-live="polite"></div><div class="notice hidden" id="assistantReply" aria-live="polite"></div></div>
+<div class="field wide"><button class="btn primary" id="assistantButton" type="submit">Ask Mzigo AI</button><div class="message" id="assistantMessage" role="status" aria-live="polite">Conversation memory is saved privately to your account.</div><div class="notice hidden" id="assistantReply" aria-live="polite"></div><button class="btn secondary" id="clearAssistantMemory" type="button">Clear my AI memory</button></div>
 </form>
 </div>
 <div class="panel"><div class="panel-head"><div><h2 id="recentTitle">Recent activity</h2><p class="sub">The latest activity on your account.</p></div></div><div class="list" id="recentList"><div class="empty">Loading your activity…</div></div></div>
@@ -145,6 +145,11 @@ $("matchButton").addEventListener("click",async()=>{
 $("returnLoadButton").addEventListener("click",async()=>{
  const btn=$("returnLoadButton");btn.disabled=true;message($("returnLoadMessage"),"Checking current listings for reverse-route opportunities…");
  try{const data=await api("/api/smart/return-loads");fillList($("intelligenceResults"),data.opportunities||[],x=>renderIntelligenceItem(x,"return"),"No reverse-route opportunities found in current listings.");message($("returnLoadMessage"),data.note||"Confirm every opportunity with the listing owner.","success")}catch(err){message($("returnLoadMessage"),err.message,"error")}finally{btn.disabled=false}
+});
+$("clearAssistantMemory").addEventListener("click",async()=>{
+ if(!confirm("Clear all saved Mzigo AI conversation history for this account?"))return;
+ const btn=$("clearAssistantMemory");btn.disabled=true;
+ try{await api("/api/ai/history",{method:"DELETE"});$("assistantReply").textContent="Saved conversation memory cleared."; $("assistantReply").classList.remove("hidden");message($("assistantMessage"),"Your Mzigo AI memory has been cleared.","success")}catch(err){message($("assistantMessage"),err.message,"error")}finally{btn.disabled=false}
 });
 $("assistantForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("assistantButton");btn.disabled=true;$("assistantReply").classList.add("hidden");message($("assistantMessage"),"Connecting to Mzigo AI…");
