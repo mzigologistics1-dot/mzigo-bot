@@ -589,6 +589,11 @@ def brand_logo():
     )
 
 
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_page():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "dashboard.html"))
+
+
 @app.get("/tracking", include_in_schema=False)
 def tracking_page():
     return FileResponse(os.path.join(os.path.dirname(__file__), "tracking.html"))
