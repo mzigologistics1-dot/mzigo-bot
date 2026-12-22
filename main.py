@@ -906,6 +906,38 @@ def create_truck(
     }
 
 
+@app.get("/api/fleet/my-trucks")
+def list_my_trucks(
+    current_user: User = Depends(require_role("fleet_owner")),
+    db: Session = Depends(get_db),
+):
+    trucks = (
+        db.query(Truck)
+        .filter(Truck.owner_id == current_user.id)
+        .order_by(Truck.created_at.desc())
+        .all()
+    )
+    return {
+        "count": len(trucks),
+        "trucks": [
+            {
+                "id": truck.id,
+                "origin": truck.origin,
+                "destination": truck.destination,
+                "truck_type": truck.truck_type,
+                "capacity_tonnes": truck.capacity_tonnes,
+                "available_tonnes": truck.available_tonnes,
+                "price_zmw": truck.price_zmw,
+                "departure_date": truck.departure_date,
+                "description": truck.description,
+                "is_active": truck.is_active,
+                "created_at": truck.created_at,
+            }
+            for truck in trucks
+        ],
+    }
+
+
 @app.get("/api/trucks/{truck_id}")
 def get_truck(
     truck_id: int,
