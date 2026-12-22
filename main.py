@@ -581,6 +581,14 @@ def root():
     )
 
 
+@app.get("/mzigo_real_logo_transparent.png", include_in_schema=False)
+def brand_logo():
+    return FileResponse(
+        os.path.join(os.path.dirname(__file__), "mzigo_real_logo_transparent.png"),
+        media_type="image/png",
+    )
+
+
 @app.get("/tracking", include_in_schema=False)
 def tracking_page():
     return FileResponse(os.path.join(os.path.dirname(__file__), "tracking.html"))
