@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f26b0a"><title>Dashboard | Mzigo Logistics ZM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--orange:#f26b0a;--ink:#171717;--muted:#777;--line:#e9e5e0;--paper:#f6f5f3;--white:#fff;--green:#18875b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif}
+button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}
+.top{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1240px)/2));position:sticky;top:0;z-index:5}
+.logo{width:190px;max-height:58px;object-fit:contain;object-position:left center}.top-right{display:flex;align-items:center;gap:14px}.user-name{font-size:13px;font-weight:700}.role-pill{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#c65308;background:#fff0e5;padding:7px 10px;border-radius:30px}
+.layout{max-width:1240px;margin:auto;padding:28px 22px 60px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px}
+.side{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;height:max-content;position:sticky;top:96px}
+.side-label{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#999;padding:8px 10px 12px}
+.nav{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:12px 10px;border-radius:8px;color:#555;font-size:13px;font-weight:700;cursor:pointer}
+.nav.active,.nav:hover{background:#fff1e7;color:#d95700}.nav .ico{width:20px;text-align:center;font-size:16px}
+.side-foot{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.content{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:3px 0 22px}
+.eyebrow{font-size:10px;color:#d95700;letter-spacing:1.7px;font-weight:800}.welcome h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1.4px;margin:7px 0}.welcome p{color:var(--muted);font-size:13px;margin:0}
+.btn{border:0;border-radius:8px;padding:12px 16px;font-size:12px;font-weight:800;cursor:pointer}.primary{background:var(--orange);color:#fff}.primary:hover{background:#d95700}.secondary{background:#fff;border:1px solid var(--line);color:#333}.danger{background:#fff1f0;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:20px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}.stat small{display:block;color:#888;font-size:11px;font-weight:600}.stat strong{display:block;font-size:27px;letter-spacing:-1px;margin-top:8px}.stat span{font-size:10px;color:#999}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.panel h2{font-size:16px;margin:0}.sub{font-size:12px;color:var(--muted);margin:5px 0 0}
+.grid-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field.wide{grid-column:1/-1}.field label{font-size:11px;color:#555;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #dedad5;border-radius:8px;padding:11px 12px;background:#fff;color:#222;font-size:13px}.field textarea{min-height:76px;resize:vertical}
+.list{display:grid;gap:10px}.item{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item h3{font-size:13px;margin:0 0 5px}.item p{font-size:11px;color:#777;margin:3px 0}.item-side{text-align:right;display:grid;gap:7px;justify-items:end}.price{font-size:14px;font-weight:800;color:#d95700}.tag{font-size:10px;border-radius:30px;padding:5px 8px;background:#f2f2f2;color:#555}.tag.good{background:#eaf7f0;color:var(--green)}.tag.wait{background:#fff5e9;color:#a9570a}
+.empty{padding:26px;text-align:center;color:#888;font-size:12px;border:1px dashed #ddd;border-radius:10px}
+.notice{font-size:12px;color:#777;line-height:1.6;background:#fff8f2;border:1px solid #ffe0ca;padding:12px;border-radius:9px}
+.message{font-size:12px;min-height:18px;color:#777;margin-top:10px}.message.error{color:var(--red)}.message.success{color:var(--green)}
+.ai-card{background:#191919;color:#fff;border-radius:12px;padding:19px;margin-bottom:16px}.ai-card h2{font-size:16px;margin:0 0 6px}.ai-card p{color:#c5c5c5;font-size:12px;line-height:1.6;margin:0 0 12px}.ai-chip{display:inline-block;background:#30251e;color:#ffb17a;padding:5px 8px;border-radius:30px;font-size:9px;font-weight:800;letter-spacing:1px;margin-bottom:10px}
+.tab{display:none}.tab.active{display:block}.mobile-nav{display:none}.hidden{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr;padding:18px 14px 45px;gap:14px}.side{position:static;display:flex;overflow:auto;padding:7px;gap:4px}.side-label,.side-foot{display:none}.nav{white-space:nowrap;width:auto;padding:10px;font-size:11px}.nav .ico{display:none}.top{height:65px;padding:0 15px}.logo{width:150px;max-height:48px}.user-name{display:none}.welcome{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.stat small{font-size:10px}.panel{padding:15px}.item{align-items:flex-start}.grid-form{grid-template-columns:1fr}.field.wide{grid-column:auto}}
+@media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="top">
+<a href="/" aria-label="Mzigo home"><img class="logo" src="/mzigo_real_logo_transparent.png" alt="Mzigo Logistics ZM"></a>
+<div class="top-right"><span class="user-name" id="topName">Loading account…</span><span class="role-pill" id="rolePill">Account</span><button class="btn secondary" id="logout">Sign out</button></div>
+</header>
+<div class="layout">
+<aside class="side">
+<div class="side-label">WORKSPACE</div>
+<button class="nav active" data-tab="overview"><span class="ico">⌂</span>Overview</button>
+<button class="nav" data-tab="market"><span class="ico">⌕</span><span id="marketLabel">Find transport</span></button>
+<button class="nav" data-tab="activity"><span class="ico">▤</span><span id="activityLabel">My bookings</span></button>
+<button class="nav" data-tab="publish" id="publishNav"><span class="ico">＋</span>Publish a truck</button>
+<div class="side-foot"><a href="/" style="font-size:12px;color:#777;text-decoration:none">← Back to Mzigo website</a></div>
+</aside>
+<main class="content">
+<div class="welcome"><div><div class="eyebrow">MZIGO LOGISTICS ZM</div><h1 id="greeting">Your dashboard</h1><p id="welcomeText">Your freight activity, all in one place.</p></div><button class="btn secondary" id="refresh">↻ Refresh data</button></div>
+<section class="tab active" id="tab-overview">
+<div class="stats">
+<div class="stat"><small id="statOneLabel">Available trucks</small><strong id="statOne">—</strong><span>Current platform listings</span></div>
+<div class="stat"><small id="statTwoLabel">My bookings</small><strong id="statTwo">—</strong><span>Your booking activity</span></div>
+<div class="stat"><small id="statThreeLabel">Pending requests</small><strong id="statThree">—</strong><span>Awaiting next steps</span></div>
+</div>
+<div class="ai-card"><span class="ai-chip">MZIGO SMART TOOLS</span><h2 id="smartTitle">Smarter freight decisions start here.</h2><p id="smartCopy">Explore current truck availability and compare routes, capacity and asking prices before sending a booking request.</p><button class="btn primary" id="smartAction">Explore transport</button></div>
+<div class="panel"><div class="panel-head"><div><h2 id="recentTitle">Recent activity</h2><p class="sub">The latest activity on your account.</p></div></div><div class="list" id="recentList"><div class="empty">Loading your activity…</div></div></div>
+</section>
+<section class="tab" id="tab-market">
+<div class="panel"><div class="panel-head"><div><h2 id="marketTitle">Available transport</h2><p class="sub" id="marketSub">Search listings published by fleet owners.</p></div></div>
+<div class="grid-form" id="searchForm">
+<div class="field"><label for="originSearch">Pickup / origin</label><input id="originSearch" placeholder="e.g. Kitwe"></div>
+<div class="field"><label for="destinationSearch">Destination</label><input id="destinationSearch" placeholder="e.g. Lusaka"></div>
+<div class="field"><label for="capacitySearch">Minimum capacity (tonnes)</label><input id="capacitySearch" type="number" min="0" step="0.1" placeholder="Optional"></div>
+<div class="field" style="align-self:end"><button class="btn primary" id="searchButton">Search listings</button></div>
+</div></div><div class="list" id="marketList"><div class="empty">Loading listings…</div></div>
+</section>
+<section class="tab" id="tab-activity">
+<div class="panel"><div class="panel-head"><div><h2 id="activityTitle">My bookings</h2><p class="sub">Review your latest booking records and their current status.</p></div></div><div class="list" id="activityList"><div class="empty">Loading bookings…</div></div></div>
+</section>
+<section class="tab" id="tab-publish">
+<div class="panel"><div class="panel-head"><div><h2>Publish a truck listing</h2><p class="sub">Tell traders about your route and available capacity.</p></div></div>
+<form id="truckForm" class="grid-form">
+<div class="field"><label>Pickup / origin</label><input name="origin" required minlength="2" maxlength="100" placeholder="e.g. Kitwe"></div>
+<div class="field"><label>Destination</label><input name="destination" required minlength="2" maxlength="100" placeholder="e.g. Lusaka"></div>
+<div class="field"><label>Truck type</label><input name="truck_type" required minlength="2" maxlength="60" placeholder="Flatbed, tipper, trailer…"></div>
+<div class="field"><label>Total capacity (tonnes)</label><input name="capacity_tonnes" type="number" min="0.1" max="1000" step="0.1" required></div>
+<div class="field"><label>Available capacity (tonnes)</label><input name="available_tonnes" type="number" min="0.1" max="1000" step="0.1" required></div>
+<div class="field"><label>Asking price (ZMW, optional)</label><input name="price_zmw" type="number" min="0.01" step="0.01" placeholder="Price on request"></div>
+<div class="field"><label>Departure date (optional)</label><input name="departure_date" type="date"></div>
+<div class="field wide"><label>Additional details (optional)</label><textarea name="description" maxlength="1000" placeholder="Useful details about the truck or load"></textarea></div>
+<div class="field wide"><button class="btn primary" type="submit" id="publishButton">Publish listing</button><div class="message" id="publishMessage" role="status" aria-live="polite"></div></div>
+</form></div>
+<div class="panel"><div class="panel-head"><div><h2>My truck listings</h2><p class="sub">Listings currently associated with your fleet-owner account.</p></div></div><div class="list" id="myTrucks"><div class="empty">Loading your trucks…</div></div></div>
+</section>
+</main>
+</div>
+<script>
+const TOKEN_KEY="mzigo_session_token";
+const token=sessionStorage.getItem(TOKEN_KEY);
+const headers={"Authorization":"Bearer "+(token||""),"Content-Type":"application/json"};
+let me=null, trucks=[], bookings=[];
+const $=id=>document.getElementById(id);
+function money(v){return v===null||v===undefined?"Price on request":"K"+Number(v).toLocaleString("en-ZM",{maximumFractionDigits:2})}
+function safe(v,fallback="—"){return v===null||v===undefined||v===""?fallback:String(v)}
+function message(el,text,type=""){el.textContent=text;el.className="message "+type}
+async function api(path,options={}){const response=await fetch(path,{...options,headers:{...headers,...(options.headers||{})}});let data={};try{data=await response.json()}catch(_){}if(!response.ok){const detail=data.detail;throw new Error(Array.isArray(detail)?detail.map(x=>x.msg).join(", "):(detail||"Request failed ("+response.status+")."))}return data}
+function showTab(name){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+$("smartAction").addEventListener("click",()=>showTab(me&&me.role==="fleet_owner"?"publish":"market"));
+$("refresh").addEventListener("click",()=>loadDashboard());
+$("logout").addEventListener("click",async()=>{try{await api("/api/auth/logout",{method:"POST"})}catch(_){}sessionStorage.removeItem(TOKEN_KEY);location.href="/login"});
+function renderTruck(truck,canBook){const card=document.createElement("article");card.className="item";const left=document.createElement("div");const title=document.createElement("h3");title.textContent=safe(truck.origin)+" → "+safe(truck.destination);const detail=document.createElement("p");detail.textContent=safe(truck.truck_type)+" · "+safe(truck.available_tonnes,0)+" tonnes available";const date=document.createElement("p");date.textContent="Departure: "+safe(truck.departure_date,"Not specified");left.append(title,detail,date);const right=document.createElement("div");right.className="item-side";const price=document.createElement("div");price.className="price";price.textContent=money(truck.price_zmw);right.append(price);if(canBook){const form=document.createElement("form");form.style.cssText="display:flex;gap:6px;align-items:center";const input=document.createElement("input");input.type="number";input.min="0.1";input.max=String(truck.available_tonnes);input.step="0.1";input.required=true;input.placeholder="Tonnes";input.setAttribute("aria-label","Cargo quantity in tonnes");input.style.cssText="width:76px;padding:8px;border:1px solid #ddd;border-radius:7px;font-size:11px";const btn=document.createElement("button");btn.type="submit";btn.className="btn primary";btn.textContent="Request";form.append(input,btn);form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;try{await api("/api/bookings",{method:"POST",body:JSON.stringify({truck_id:Number(truck.id),quantity_tonnes:Number(input.value)})});btn.textContent="Requested";await loadDashboard()}catch(err){alert(err.message);btn.disabled=false}});right.append(form)}else{const tag=document.createElement("span");tag.className="tag "+(truck.is_active===false?"":"good");tag.textContent=truck.is_active===false?"Inactive":"Published";right.append(tag)}card.append(left,right);return card}
+function renderBooking(b){const card=document.createElement("article");card.className="item";const left=document.createElement("div");const title=document.createElement("h3");title.textContent="Booking #"+b.id;const detail=document.createElement("p");detail.textContent="Truck listing #"+b.truck_id+" · "+b.quantity_tonnes+" tonnes";const date=document.createElement("p");date.textContent="Created: "+safe(b.created_at,"Date unavailable");left.append(title,detail,date);const right=document.createElement("div");right.className="item-side";const status=document.createElement("span");status.className="tag "+(String(b.status).toLowerCase()==="pending"?"wait":"good");status.textContent=safe(b.status,"Unknown status");right.append(status);const payment=document.createElement("span");payment.className="tag";payment.textContent="Payment: "+safe(b.payment_status,"Not specified");right.append(payment);const track=document.createElement("a");track.href="/tracking?booking_id="+encodeURIComponent(b.id);track.textContent="Track journey →";track.style.cssText="font-size:11px;color:#d95700;text-decoration:none;font-weight:800";right.append(track);card.append(left,right);return card}
+function fillList(el,items,renderer,empty){el.replaceChildren();if(!items.length){const box=document.createElement("div");box.className="empty";box.textContent=empty;el.append(box);return}items.forEach(item=>el.append(renderer(item)))}
+function updateStats(){if(me.role==="trader"){$("statOneLabel").textContent="Available trucks";$("statOne").textContent=trucks.length;$("statTwoLabel").textContent="My bookings";$("statTwo").textContent=bookings.length;$("statThreeLabel").textContent="Pending bookings";$("statThree").textContent=bookings.filter(b=>String(b.status).toLowerCase()==="pending").length;$("smartTitle").textContent="Find a truck that fits your cargo.";$("smartCopy").textContent="Filter current listings by route and minimum capacity. Compare available space and asking prices before requesting a booking.";$("marketLabel").textContent="Find transport";$("activityLabel").textContent="My bookings";$("marketTitle").textContent="Available transport";$("marketSub").textContent="Search and request transport from current fleet listings.";$("activityTitle").textContent="My bookings";$("recentTitle").textContent="Recent bookings";fillList($("recentList"),bookings.slice(0,4),renderBooking,"Your booking activity will appear here.");}else{$("statOneLabel").textContent="My truck listings";$("statOne").textContent=trucks.length;$("statTwoLabel").textContent="Booking requests";$("statTwo").textContent=bookings.length;$("statThreeLabel").textContent="Pending requests";$("statThree").textContent=bookings.filter(b=>String(b.status).toLowerCase()==="pending").length;$("smartTitle").textContent="Make your available capacity visible.";$("smartCopy").textContent="Keep your truck listings current so traders can discover available capacity and request a booking. Return-load discovery can be added as the next matching feature.";$("marketLabel").textContent="My trucks";$("activityLabel").textContent="Requests";$("marketTitle").textContent="My truck listings";$("marketSub").textContent="Review the transport capacity published under your account.";$("activityTitle").textContent="Booking requests";$("recentTitle").textContent="Recent booking requests";fillList($("recentList"),bookings.slice(0,4),renderBooking,"New booking requests will appear here.");fillList($("marketList"),trucks, t=>renderTruck(t,false),"You have not published any truck listings yet.");fillList($("myTrucks"),trucks,t=>renderTruck(t,false),"Publish your first truck listing.");}}
+async function loadDashboard(){try{const [t,b]=await Promise.all([me.role==="trader"?api("/api/trucks?limit=100"):api("/api/fleet/my-trucks"),api("/api/bookings")]);trucks=t.trucks||[];bookings=b.bookings||[];updateStats();if(me.role==="trader"){fillList($("marketList"),trucks,t=>renderTruck(t,true),"No available trucks match these filters yet.");fillList($("activityList"),bookings,renderBooking,"You have not made any bookings yet.");}else{fillList($("marketList"),trucks,t=>renderTruck(t,false),"You have not published any trucks yet.");fillList($("activityList"),bookings,renderBooking,"No booking requests have arrived yet.");fillList($("myTrucks"),trucks,t=>renderTruck(t,false),"Publish your first truck listing.");}}catch(err){console.error(err);}}
+$("searchButton").addEventListener("click",async()=>{const q=new URLSearchParams();if($("originSearch").value.trim())q.set("origin",$("originSearch").value.trim());if($("destinationSearch").value.trim())q.set("destination",$("destinationSearch").value.trim());if($("capacitySearch").value)q.set("min_tonnes",$("capacitySearch").value);try{const data=await api("/api/trucks?"+q.toString());fillList($("marketList"),data.trucks||[],t=>renderTruck(t,true),"No listings match that search. Try a different route or capacity.")}catch(err){$("marketList").textContent=err.message}});
+$("truckForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,btn=$("publishButton");btn.disabled=true;message($("publishMessage"),"Publishing your truck…");const payload=Object.fromEntries(new FormData(form).entries());["capacity_tonnes","available_tonnes","price_zmw"].forEach(k=>payload[k]=payload[k]===""?null:Number(payload[k]));if(!payload.price_zmw)delete payload.price_zmw;try{await api("/api/trucks",{method:"POST",body:JSON.stringify(payload)});form.reset();message($("publishMessage"),"Truck listing published successfully.","success");await loadDashboard()}catch(err){message($("publishMessage"),err.message,"error")}finally{btn.disabled=false}});
+async function init(){if(!token){location.replace("/login");return}try{me=await api("/api/me");$("topName").textContent=me.full_name;$("rolePill").textContent=me.role==="fleet_owner"?"Fleet owner":"Trader";$("greeting").textContent="Welcome, "+me.full_name.split(" ")[0];$("welcomeText").textContent=me.role==="fleet_owner"?"Manage your fleet listings and booking requests.":"Find transport and keep track of your cargo bookings.";if(me.role==="trader"){$("publishNav").classList.add("hidden");$("tab-publish").classList.add("hidden");$("smartAction").textContent="Find transport";}else{$("publishNav").classList.remove("hidden");$("smartAction").textContent="Publish a truck";}await loadDashboard()}catch(err){sessionStorage.removeItem(TOKEN_KEY);location.replace("/login")}}
+init();
+</script>
+</body></html>
