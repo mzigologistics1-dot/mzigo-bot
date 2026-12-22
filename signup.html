@@ -23,7 +23,9 @@ input:focus,select:focus{outline:2px solid #f26b0a55;border-color:#f26b0a}
 .msg{color:#686868;line-height:1.5}.error{color:#b42318}.success{color:#18875b}
 .foot{color:#686868}.foot a{color:#d95700}.back{color:#555}
 @media(max-width:420px){body{padding:16px}.brand{margin-bottom:16px}.panel{padding:22px}}
-</style></head><body><main class="shell"><a class="brand" href="/" aria-label="Mzigo Logistics home"><span class="mark">M</span><span>MZIGO <b>LOGISTICS ZM</b></span></a><section class="panel"><div class="eyebrow">ZAMBIA'S FREIGHT NETWORK</div><h1>Create your account</h1><p>Join traders and fleet operators moving cargo across Zambia.</p><form id="authForm">
+.auth-brand-logo{display:block;width:min(100%,390px);height:auto;max-height:190px;object-fit:contain;object-position:left center;margin-bottom:8px}
+@media(max-width:420px){.auth-brand-logo{max-height:150px}}
+</style></head><body><main class="shell"><a class="brand" href="/" aria-label="Mzigo Logistics home"><img class="auth-brand-logo" src="/mzigo_real_logo_transparent.png" alt="Mzigo Logistics ZM — No Truck Returns Empty"></a><section class="panel"><div class="eyebrow">ZAMBIA'S FREIGHT NETWORK</div><h1>Create your account</h1><p>Join traders and fleet operators moving cargo across Zambia.</p><form id="authForm">
 <label>Full name<input name="full_name" autocomplete="name" minlength="2" maxlength="120" required placeholder="Your full name"></label>
 <label>Phone number<input name="phone" type="tel" autocomplete="tel" required placeholder="e.g. 0971234567"></label>
 <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required placeholder="At least 10 characters"></label>
