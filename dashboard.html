@@ -56,6 +56,25 @@ button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:
 <div class="stat"><small id="statThreeLabel">Pending requests</small><strong id="statThree">—</strong><span>Awaiting next steps</span></div>
 </div>
 <div class="ai-card"><span class="ai-chip">MZIGO SMART TOOLS</span><h2 id="smartTitle">Smarter freight decisions start here.</h2><p id="smartCopy">Explore current truck availability and compare routes, capacity and asking prices before sending a booking request.</p><button class="btn primary" id="smartAction">Explore transport</button></div>
+<div class="panel" id="intelligencePanel">
+<div class="panel-head"><div><h2>Smart freight matching</h2><p class="sub" id="intelligenceHint">Get ranked recommendations from live Mzigo listings.</p></div></div>
+<div id="traderMatchForm" class="grid-form">
+<div class="field"><label for="matchOrigin">Origin</label><input id="matchOrigin" placeholder="e.g. Kitwe"></div>
+<div class="field"><label for="matchDestination">Destination</label><input id="matchDestination" placeholder="e.g. Lusaka"></div>
+<div class="field"><label for="matchQuantity">Cargo quantity (tonnes)</label><input id="matchQuantity" type="number" min="0.1" step="0.1" placeholder="e.g. 10"></div>
+<div class="field"><label for="matchType">Truck type (optional)</label><input id="matchType" placeholder="e.g. flatbed"></div>
+<div class="field wide"><button class="btn primary" id="matchButton" type="button">Find best truck matches</button><div class="message" id="matchMessage" role="status" aria-live="polite"></div></div>
+</div>
+<div id="returnLoadArea" class="hidden"><button class="btn primary" id="returnLoadButton" type="button">Find return-load route opportunities</button><div class="message" id="returnLoadMessage" role="status" aria-live="polite"></div></div>
+<div class="list" id="intelligenceResults"></div>
+</div>
+<div class="panel" id="assistantPanel">
+<div class="panel-head"><div><h2>Ask Mzigo AI</h2><p class="sub">A logistics assistant for traders and fleet owners.</p></div></div>
+<form id="assistantForm" class="grid-form">
+<div class="field wide"><label for="assistantQuestion">Your question</label><textarea id="assistantQuestion" maxlength="2000" required placeholder="Ask about bookings, routes, listings or how Mzigo works…"></textarea></div>
+<div class="field wide"><button class="btn primary" id="assistantButton" type="submit">Ask Mzigo AI</button><div class="message" id="assistantMessage" role="status" aria-live="polite"></div><div class="notice hidden" id="assistantReply" aria-live="polite"></div></div>
+</form>
+</div>
 <div class="panel"><div class="panel-head"><div><h2 id="recentTitle">Recent activity</h2><p class="sub">The latest activity on your account.</p></div></div><div class="list" id="recentList"><div class="empty">Loading your activity…</div></div></div>
 </section>
 <section class="tab" id="tab-market">
@@ -109,7 +128,29 @@ function updateStats(){if(me.role==="trader"){$("statOneLabel").textContent="Ava
 async function loadDashboard(){try{const [t,b]=await Promise.all([me.role==="trader"?api("/api/trucks?limit=100"):api("/api/fleet/my-trucks"),api("/api/bookings")]);trucks=t.trucks||[];bookings=b.bookings||[];updateStats();if(me.role==="trader"){fillList($("marketList"),trucks,t=>renderTruck(t,true),"No available trucks match these filters yet.");fillList($("activityList"),bookings,renderBooking,"You have not made any bookings yet.");}else{fillList($("marketList"),trucks,t=>renderTruck(t,false),"You have not published any trucks yet.");fillList($("activityList"),bookings,renderBooking,"No booking requests have arrived yet.");fillList($("myTrucks"),trucks,t=>renderTruck(t,false),"Publish your first truck listing.");}}catch(err){console.error(err);}}
 $("searchButton").addEventListener("click",async()=>{const q=new URLSearchParams();if($("originSearch").value.trim())q.set("origin",$("originSearch").value.trim());if($("destinationSearch").value.trim())q.set("destination",$("destinationSearch").value.trim());if($("capacitySearch").value)q.set("min_tonnes",$("capacitySearch").value);try{const data=await api("/api/trucks?"+q.toString());fillList($("marketList"),data.trucks||[],t=>renderTruck(t,true),"No listings match that search. Try a different route or capacity.")}catch(err){$("marketList").textContent=err.message}});
 $("truckForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,btn=$("publishButton");btn.disabled=true;message($("publishMessage"),"Publishing your truck…");const payload=Object.fromEntries(new FormData(form).entries());["capacity_tonnes","available_tonnes","price_zmw"].forEach(k=>payload[k]=payload[k]===""?null:Number(payload[k]));if(!payload.price_zmw)delete payload.price_zmw;try{await api("/api/trucks",{method:"POST",body:JSON.stringify(payload)});form.reset();message($("publishMessage"),"Truck listing published successfully.","success");await loadDashboard()}catch(err){message($("publishMessage"),err.message,"error")}finally{btn.disabled=false}});
-async function init(){if(!token){location.replace("/login");return}try{me=await api("/api/me");$("topName").textContent=me.full_name;$("rolePill").textContent=me.role==="fleet_owner"?"Fleet owner":"Trader";$("greeting").textContent="Welcome, "+me.full_name.split(" ")[0];$("welcomeText").textContent=me.role==="fleet_owner"?"Manage your fleet listings and booking requests.":"Find transport and keep track of your cargo bookings.";if(me.role==="trader"){$("publishNav").classList.add("hidden");$("tab-publish").classList.add("hidden");$("smartAction").textContent="Find transport";}else{$("publishNav").classList.remove("hidden");$("smartAction").textContent="Publish a truck";}await loadDashboard()}catch(err){sessionStorage.removeItem(TOKEN_KEY);location.replace("/login")}}
+
+function renderIntelligenceItem(item,kind){
+ const card=document.createElement("article");card.className="item";
+ const left=document.createElement("div"),title=document.createElement("h3"),detail=document.createElement("p"),extra=document.createElement("p");
+ if(kind==="return"){title.textContent=item.your_route+" ↔ "+item.return_route;detail.textContent=item.route_match+" · "+item.available_tonnes+" tonnes listed";extra.textContent="Other listing #"+item.opportunity_truck_id+" · "+safe(item.truck_type);}
+ else{title.textContent=item.origin+" → "+item.destination;detail.textContent=item.truck_type+" · "+item.available_tonnes+" tonnes available";extra.textContent=item.route_match+" route match · "+item.match_score+"% match";}
+ left.append(title,detail,extra);const right=document.createElement("div");right.className="item-side";const score=document.createElement("span");score.className="tag good";score.textContent=item.match_score+"%";right.append(score);if(item.price_zmw!==null&&item.price_zmw!==undefined){const price=document.createElement("strong");price.className="price";price.textContent=money(item.price_zmw);right.append(price)}card.append(left,right);return card;
+}
+$("matchButton").addEventListener("click",async()=>{
+ const origin=$("matchOrigin").value.trim(),destination=$("matchDestination").value.trim(),quantity=Number($("matchQuantity").value);
+ if(!origin||!destination||!quantity||quantity<=0){message($("matchMessage"),"Enter an origin, destination and valid cargo quantity.","error");return}
+ const btn=$("matchButton");btn.disabled=true;message($("matchMessage"),"Ranking current truck listings…");
+ try{const data=await api("/api/smart/matches",{method:"POST",body:JSON.stringify({origin,destination,quantity_tonnes:quantity,truck_type:$("matchType").value.trim()||null})});fillList($("intelligenceResults"),data.matches||[],x=>renderIntelligenceItem(x,"match"),"No matching route listings found. Try another route or check back later.");message($("matchMessage"),data.note||"Matches are based on current listings.","success")}catch(err){message($("matchMessage"),err.message,"error")}finally{btn.disabled=false}
+});
+$("returnLoadButton").addEventListener("click",async()=>{
+ const btn=$("returnLoadButton");btn.disabled=true;message($("returnLoadMessage"),"Checking current listings for reverse-route opportunities…");
+ try{const data=await api("/api/smart/return-loads");fillList($("intelligenceResults"),data.opportunities||[],x=>renderIntelligenceItem(x,"return"),"No reverse-route opportunities found in current listings.");message($("returnLoadMessage"),data.note||"Confirm every opportunity with the listing owner.","success")}catch(err){message($("returnLoadMessage"),err.message,"error")}finally{btn.disabled=false}
+});
+$("assistantForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("assistantButton");btn.disabled=true;$("assistantReply").classList.add("hidden");message($("assistantMessage"),"Connecting to Mzigo AI…");
+ try{const data=await api("/api/ai/assistant",{method:"POST",body:JSON.stringify({message:$("assistantQuestion").value.trim()})});$("assistantReply").textContent=data.reply;$("assistantReply").classList.remove("hidden");message($("assistantMessage"),"Powered by "+data.powered_by+" · "+data.model,"success")}catch(err){message($("assistantMessage"),err.message,"error")}finally{btn.disabled=false}
+});
+async function init(){if(!token){location.replace("/login");return}try{me=await api("/api/me");$("topName").textContent=me.full_name;$("rolePill").textContent=me.role==="fleet_owner"?"Fleet owner":"Trader";$("greeting").textContent="Welcome, "+me.full_name.split(" ")[0];$("welcomeText").textContent=me.role==="fleet_owner"?"Manage your fleet listings and booking requests.":"Find transport and keep track of your cargo bookings.";if(me.role==="trader"){$("returnLoadArea").classList.add("hidden");$("traderMatchForm").classList.remove("hidden");$("intelligenceHint").textContent="Rank live truck listings against your route and cargo size.";$("publishNav").classList.add("hidden");$("tab-publish").classList.add("hidden");$("smartAction").textContent="Find transport";}else{$("traderMatchForm").classList.add("hidden");$("returnLoadArea").classList.remove("hidden");$("intelligenceHint").textContent="Find current listings that may fit the reverse direction of your own routes.";$("publishNav").classList.remove("hidden");$("smartAction").textContent="Publish a truck";}await loadDashboard()}catch(err){sessionStorage.removeItem(TOKEN_KEY);location.replace("/login")}}
 init();
 </script>
 </body></html>
