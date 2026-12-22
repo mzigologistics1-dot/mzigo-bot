@@ -298,6 +298,8 @@
     footer{background:#171717;color:#c9c9c9;border:0}footer strong{color:#fff}
     @media(max-width:700px){.value-grid{grid-template-columns:1fr}.value-card p{min-height:0}.hero{padding:66px 0 60px}.nav{flex-wrap:wrap;padding:10px 0}.nav-links{order:3;width:100%;justify-content:flex-start}.status{font-size:10px}}
 
+    .brand-logo{display:block;width:clamp(150px,22vw,230px);height:auto;max-height:66px;object-fit:contain;object-position:left center}
+    @media(max-width:700px){.brand-logo{width:156px;max-height:52px}}
   </style>
 </head>
 
@@ -305,8 +307,7 @@
   <header>
     <div class="container nav">
       <div class="brand">
-        <span class="brand-mark">M</span>
-        <span>MZIGO<span> LOGISTICS ZM</span></span>
+        <img class="brand-logo" src="/mzigo_real_logo_transparent.png" alt="Mzigo Logistics ZM — No Truck Returns Empty">
       </div>
       <nav class="nav-links"><a href="#network">Find transport</a><a href="/login">Sign in</a><a class="btn primary" style="padding:10px 14px" href="/signup">Get started</a></nav><div class="status" id="apiStatus">Connecting to Mzigo API...</div>
     </div>
