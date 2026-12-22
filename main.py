@@ -1618,7 +1618,7 @@ def mzigo_ai_assistant(
                 for content in item.get("content", []):
                     if content.get("type") == "output_text":
                         answer_parts.append(content.get("text", ""))
-        answer = "\\n".join(part for part in answer_parts if part).strip()
+        answer = "\n".join(part for part in answer_parts if part).strip()
         if not answer:
             raise ValueError("The AI provider returned no text.")
 
