@@ -61,6 +61,7 @@ from sqlalchemy import (
     ForeignKey,
     Text,
     Index,
+    MetaData,
     update,
 )
 from sqlalchemy.orm import (
@@ -133,7 +134,13 @@ SessionLocal = sessionmaker(
     bind=engine,
 )
 
-Base = declarative_base()
+DB_SCHEMA = None if DATABASE_URL.startswith("sqlite") else "mzigo_app"
+Base = declarative_base(metadata=MetaData(schema=DB_SCHEMA))
+
+if DB_SCHEMA:
+    # Keep the production application tables separate from legacy public tables.
+    with engine.begin() as connection:
+        connection.exec_driver_sql("CREATE SCHEMA IF NOT EXISTS mzigo_app")
 
 
 def get_db():
