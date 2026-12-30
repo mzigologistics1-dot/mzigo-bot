@@ -1,4 +1,4 @@
-name: Python syntax check
+name: Python startup smoke check
 
 on:
   pull_request:
@@ -7,7 +7,7 @@ on:
     branches: [main, "fix/lazy-database-startup"]
 
 jobs:
-  syntax:
+  backend:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -16,5 +16,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements.txt
       - name: Compile backend modules
         run: python -m py_compile main.py admin_routes.py
+      - name: Verify lazy SQLite startup
+        env:
+          APP_ENV: development
+          DATABASE_URL: sqlite:////tmp/mzigo-ci.db
+        run: |
+          python -c "import main; assert not main._DB_INITIALIZED, 'Database initialized during import'; main.ensure_database_ready(); assert main._DB_INITIALIZED, 'Database did not initialize on demand'; print('Import stayed database-free; on-demand SQLite initialization passed.')"
