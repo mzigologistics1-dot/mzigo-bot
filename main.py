@@ -166,10 +166,15 @@ def ensure_database_ready():
 
 
 def get_db():
+    db = None
     try:
         ensure_database_ready()
+        db = SessionLocal()
+        yield db
     except SQLAlchemyError as exc:
-        logger.exception("Database unavailable while preparing a request.")
+        if db is not None:
+            db.rollback()
+        logger.exception("Database unavailable while handling a request.")
         raise HTTPException(
             status_code=503,
             detail=(
@@ -177,12 +182,9 @@ def get_db():
                 "Please try again later."
             ),
         ) from exc
-
-    db = SessionLocal()
-    try:
-        yield db
     finally:
-        db.close()
+        if db is not None:
+            db.close()
 
 
 def utc_now() -> datetime:
