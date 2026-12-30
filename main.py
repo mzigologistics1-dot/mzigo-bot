@@ -33,6 +33,7 @@ import hmac
 import hashlib
 import secrets
 import logging
+import threading
 import urllib.request
 import urllib.error
 
@@ -64,6 +65,7 @@ from sqlalchemy import (
     MetaData,
     update,
 )
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import (
     declarative_base,
     sessionmaker,
@@ -137,13 +139,45 @@ SessionLocal = sessionmaker(
 DB_SCHEMA = None if DATABASE_URL.startswith("sqlite") else "mzigo_app"
 Base = declarative_base(metadata=MetaData(schema=DB_SCHEMA))
 
-if DB_SCHEMA:
-    # Keep the production application tables separate from legacy public tables.
-    with engine.begin() as connection:
-        connection.exec_driver_sql("CREATE SCHEMA IF NOT EXISTS mzigo_app")
+# Defer all database connections until a database-backed endpoint is requested.
+# This keeps public pages and /api/health available during a database outage.
+_DB_INITIALIZED = False
+_DB_INIT_LOCK = threading.Lock()
+
+
+def ensure_database_ready():
+    global _DB_INITIALIZED
+    if _DB_INITIALIZED:
+        return
+
+    with _DB_INIT_LOCK:
+        if _DB_INITIALIZED:
+            return
+
+        with engine.begin() as connection:
+            if DB_SCHEMA:
+                # Keep production application tables separate from legacy public tables.
+                connection.exec_driver_sql(
+                    "CREATE SCHEMA IF NOT EXISTS mzigo_app"
+                )
+            Base.metadata.create_all(bind=connection)
+
+        _DB_INITIALIZED = True
 
 
 def get_db():
+    try:
+        ensure_database_ready()
+    except SQLAlchemyError as exc:
+        logger.exception("Database unavailable while preparing a request.")
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Account and booking services are temporarily unavailable. "
+                "Please try again later."
+            ),
+        ) from exc
+
     db = SessionLocal()
     try:
         yield db
@@ -286,7 +320,8 @@ class TruckLocation(Base):
     updated_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
 
 
-Base.metadata.create_all(bind=engine)
+# Database tables are created lazily by ensure_database_ready().
+# This allows static pages and the health endpoint to start without a DB connection.
 
 
 # ============================================================
