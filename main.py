@@ -1560,6 +1560,139 @@ def smart_return_loads(
     }
 
 
+@app.post("/api/assistant/chat")
+def mzigo_rules_assistant(
+    payload: AssistantRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Provide useful, account-aware logistics guidance without an external AI API."""
+    question = " ".join(payload.message.strip().lower().split())
+    active_query = db.query(Truck).filter(
+        Truck.is_active.is_(True),
+        Truck.available_tonnes > 0,
+    )
+    active_count = active_query.count()
+
+    if current_user.role == "trader":
+        bookings = (
+            db.query(Booking)
+            .filter(Booking.trader_id == current_user.id)
+            .order_by(Booking.created_at.desc(), Booking.id.desc())
+            .limit(5)
+            .all()
+        )
+        if any(word in question for word in ("booking", "request", "my order", "status")):
+            if not bookings:
+                reply = (
+                    "You do not have any bookings recorded yet. Open Find transport, "
+                    "compare available listings, then submit a booking request for the "
+                    "quantity you need."
+                )
+            else:
+                lines = [
+                    f"Booking #{b.id}: {b.quantity_tonnes:g} tonnes — "
+                    f"{b.status} (payment: {b.payment_status})."
+                    for b in bookings
+                ]
+                reply = "Your latest booking records:\n" + "\n".join(lines)
+                reply += "\nThese are the statuses currently stored in Mzigo."
+        elif any(word in question for word in ("truck", "transport", "available", "find", "capacity")):
+            matches = active_query.order_by(Truck.created_at.desc()).limit(5).all()
+            if not matches:
+                reply = "There are currently no active truck listings with available capacity in the Mzigo database."
+            else:
+                lines = [
+                    f"#{t.id}: {t.origin} → {t.destination}; {t.truck_type}; "
+                    f"{t.available_tonnes:g} tonnes available; "
+                    f"{'K' + format(t.price_zmw, ',.2f') if t.price_zmw is not None else 'price on request'}."
+                    for t in matches
+                ]
+                reply = (
+                    f"Mzigo currently has {active_count} active listings with available capacity. "
+                    "Here are up to five recent listings:\n" + "\n".join(lines)
+                    + "\nUse Find transport to filter by your exact route and cargo quantity. "
+                    "Confirm price, dates and cargo suitability with the fleet owner."
+                )
+        else:
+            reply = (
+                "I can help you use Mzigo. Ask me about your booking status or finding "
+                "available trucks. To find a suitable truck, use Smart freight matching "
+                "on your dashboard and enter your origin, destination and cargo quantity. "
+                f"There are currently {active_count} active listings with available capacity."
+            )
+    else:
+        own_trucks = (
+            db.query(Truck)
+            .filter(Truck.owner_id == current_user.id)
+            .order_by(Truck.created_at.desc(), Truck.id.desc())
+            .limit(20)
+            .all()
+        )
+        own_bookings = (
+            db.query(Booking)
+            .join(Truck, Booking.truck_id == Truck.id)
+            .filter(Truck.owner_id == current_user.id)
+            .order_by(Booking.created_at.desc(), Booking.id.desc())
+            .limit(5)
+            .all()
+        )
+        if any(word in question for word in ("booking", "request", "pending", "status")):
+            if not own_bookings:
+                reply = "There are no booking requests recorded for your truck listings yet."
+            else:
+                lines = [
+                    f"Booking request #{b.id} for truck #{b.truck_id}: "
+                    f"{b.quantity_tonnes:g} tonnes — {b.status} "
+                    f"(payment: {b.payment_status})."
+                    for b in own_bookings
+                ]
+                reply = "Your latest booking requests:\n" + "\n".join(lines)
+                reply += "\nCheck each request in the Requests section before taking action."
+        elif any(word in question for word in ("return", "backhaul", "back load", "empty", "opportunit")):
+            reply = (
+                "Use Find return-load route opportunities in Smart freight matching. "
+                "Mzigo compares the reverse direction of your active routes with other "
+                "current public truck listings. A route overlap is only a lead — it is "
+                "not confirmed cargo or a booking. Contact the listing owner to verify."
+            )
+        elif any(word in question for word in ("truck", "listing", "fleet", "capacity", "publish")):
+            if not own_trucks:
+                reply = (
+                    "You have not published any truck listings yet. Open Publish a truck, "
+                    "add the route, truck type, total capacity and available capacity, "
+                    "then publish the listing."
+                )
+            else:
+                lines = [
+                    f"Truck #{t.id}: {t.origin} → {t.destination}; {t.truck_type}; "
+                    f"{t.available_tonnes:g}/{t.capacity_tonnes:g} tonnes available; "
+                    f"{'active' if t.is_active else 'inactive'}."
+                    for t in own_trucks[:5]
+                ]
+                reply = "Your latest truck listings:\n" + "\n".join(lines)
+                reply += "\nKeep available capacity and departure details up to date."
+        else:
+            reply = (
+                "I can help you manage your fleet. Ask about your truck listings, "
+                "booking requests or return-load opportunities. Publish accurate routes "
+                "and available capacity so traders can find your trucks. "
+                f"There are currently {active_count} active listings with available capacity across Mzigo."
+            )
+
+    db.add_all([
+        AIChatMessage(user_id=current_user.id, role="user", content=payload.message),
+        AIChatMessage(user_id=current_user.id, role="assistant", content=reply),
+    ])
+    db.commit()
+    return {
+        "reply": reply,
+        "powered_by": "Mzigo Logistics rules engine",
+        "mode": "rules_based",
+        "memory": "saved",
+    }
+
+
 @app.post("/api/ai/assistant")
 def mzigo_ai_assistant(
     payload: AssistantRequest,
