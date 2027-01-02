@@ -29,25 +29,30 @@ button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:
 .message{font-size:12px;min-height:18px;color:#777;margin-top:10px}.message.error{color:var(--red)}.message.success{color:var(--green)}
 .ai-card{background:#191919;color:#fff;border-radius:12px;padding:19px;margin-bottom:16px}.ai-card h2{font-size:16px;margin:0 0 6px}.ai-card p{color:#c5c5c5;font-size:12px;line-height:1.6;margin:0 0 12px}.ai-chip{display:inline-block;background:#30251e;color:#ffb17a;padding:5px 8px;border-radius:30px;font-size:9px;font-weight:800;letter-spacing:1px;margin-bottom:10px}
 .tab{display:none}.tab.active{display:block}.mobile-nav{display:none}.hidden{display:none!important}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:20;background:#171717;color:#fff;padding:11px 14px;border-radius:8px;font-size:12px;font-weight:800}.skip-link:focus{top:10px}
+:focus-visible{outline:3px solid #f26b0a;outline-offset:3px}
+.nav{min-height:42px}.nav:focus-visible,.btn:focus-visible{outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:760px){.layout{grid-template-columns:1fr;padding:18px 14px 45px;gap:14px}.side{position:static;display:flex;overflow:auto;padding:7px;gap:4px}.side-label,.side-foot{display:none}.nav{white-space:nowrap;width:auto;padding:10px;font-size:11px}.nav .ico{display:none}.top{height:65px;padding:0 15px}.logo{width:150px;max-height:48px}.user-name{display:none}.welcome{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.stat small{font-size:10px}.panel{padding:15px}.item{align-items:flex-start}.grid-form{grid-template-columns:1fr}.field.wide{grid-column:auto}}
 @media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to dashboard content</a>
 <header class="top">
 <a href="/" aria-label="Mzigo home"><img class="logo" src="/mzigo_real_logo_transparent.png" alt="Mzigo Logistics ZM"></a>
 <div class="top-right"><span class="user-name" id="topName">Loading account…</span><span class="role-pill" id="rolePill">Account</span><button class="btn secondary" id="logout">Sign out</button></div>
 </header>
 <div class="layout">
-<aside class="side">
+<aside class="side" aria-label="Dashboard navigation">
 <div class="side-label">WORKSPACE</div>
-<button class="nav active" data-tab="overview"><span class="ico">⌂</span>Overview</button>
+<button class="nav active" data-tab="overview" aria-current="page"><span class="ico">⌂</span>Overview</button>
 <button class="nav" data-tab="market"><span class="ico">⌕</span><span id="marketLabel">Find transport</span></button>
 <button class="nav" data-tab="activity"><span class="ico">▤</span><span id="activityLabel">My bookings</span></button>
 <button class="nav" data-tab="publish" id="publishNav"><span class="ico">＋</span>Publish a truck</button>
 <div class="side-foot"><a href="/" style="font-size:12px;color:#777;text-decoration:none">← Back to Mzigo website</a></div>
 </aside>
-<main class="content">
+<main class="content" id="mainContent" tabindex="-1">
 <div class="welcome"><div><div class="eyebrow">MZIGO LOGISTICS ZM</div><h1 id="greeting">Your dashboard</h1><p id="welcomeText">Your freight activity, all in one place.</p></div><button class="btn secondary" id="refresh">↻ Refresh data</button></div>
 <section class="tab active" id="tab-overview">
 <div class="stats">
@@ -92,14 +97,14 @@ button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:
 <section class="tab" id="tab-publish">
 <div class="panel"><div class="panel-head"><div><h2>Publish a truck listing</h2><p class="sub">Tell traders about your route and available capacity.</p></div></div>
 <form id="truckForm" class="grid-form">
-<div class="field"><label>Pickup / origin</label><input name="origin" required minlength="2" maxlength="100" placeholder="e.g. Kitwe"></div>
-<div class="field"><label>Destination</label><input name="destination" required minlength="2" maxlength="100" placeholder="e.g. Lusaka"></div>
-<div class="field"><label>Truck type</label><input name="truck_type" required minlength="2" maxlength="60" placeholder="Flatbed, tipper, trailer…"></div>
-<div class="field"><label>Total capacity (tonnes)</label><input name="capacity_tonnes" type="number" min="0.1" max="1000" step="0.1" required></div>
-<div class="field"><label>Available capacity (tonnes)</label><input name="available_tonnes" type="number" min="0.1" max="1000" step="0.1" required></div>
-<div class="field"><label>Asking price (ZMW, optional)</label><input name="price_zmw" type="number" min="0.01" step="0.01" placeholder="Price on request"></div>
-<div class="field"><label>Departure date (optional)</label><input name="departure_date" type="date"></div>
-<div class="field wide"><label>Additional details (optional)</label><textarea name="description" maxlength="1000" placeholder="Useful details about the truck or load"></textarea></div>
+<div class="field"><label for="truckOrigin">Pickup / origin</label><input id="truckOrigin" name="origin" required minlength="2" maxlength="100" placeholder="e.g. Kitwe"></div>
+<div class="field"><label for="truckDestination">Destination</label><input id="truckDestination" name="destination" required minlength="2" maxlength="100" placeholder="e.g. Lusaka"></div>
+<div class="field"><label for="truckType">Truck type</label><input id="truckType" name="truck_type" required minlength="2" maxlength="60" placeholder="Flatbed, tipper, trailer…"></div>
+<div class="field"><label for="truckCapacity">Total capacity (tonnes)</label><input id="truckCapacity" name="capacity_tonnes" type="number" min="0.1" max="1000" step="0.1" required></div>
+<div class="field"><label for="truckAvailable">Available capacity (tonnes)</label><input id="truckAvailable" name="available_tonnes" type="number" min="0.1" max="1000" step="0.1" required></div>
+<div class="field"><label for="truckPrice">Asking price (ZMW, optional)</label><input id="truckPrice" name="price_zmw" type="number" min="0.01" step="0.01" placeholder="Price on request"></div>
+<div class="field"><label for="truckDeparture">Departure date (optional)</label><input id="truckDeparture" name="departure_date" type="date"></div>
+<div class="field wide"><label for="truckDescription">Additional details (optional)</label><textarea id="truckDescription" name="description" maxlength="1000" placeholder="Useful details about the truck or load"></textarea></div>
 <div class="field wide"><button class="btn primary" type="submit" id="publishButton">Publish listing</button><div class="message" id="publishMessage" role="status" aria-live="polite"></div></div>
 </form></div>
 <div class="panel"><div class="panel-head"><div><h2>My truck listings</h2><p class="sub">Listings currently associated with your fleet-owner account.</p></div></div><div class="list" id="myTrucks"><div class="empty">Loading your trucks…</div></div></div>
@@ -116,7 +121,7 @@ function money(v){return v===null||v===undefined?"Price on request":"K"+Number(v
 function safe(v,fallback="—"){return v===null||v===undefined||v===""?fallback:String(v)}
 function message(el,text,type=""){el.textContent=text;el.className="message "+type}
 async function api(path,options={}){const response=await fetch(path,{...options,headers:{...headers,...(options.headers||{})}});let data={};try{data=await response.json()}catch(_){}if(!response.ok){const detail=data.detail;throw new Error(Array.isArray(detail)?detail.map(x=>x.msg).join(", "):(detail||"Request failed ("+response.status+")."))}return data}
-function showTab(name){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));}
+function showTab(name){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".nav").forEach(x=>{const active=x.dataset.tab===name;x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 $("smartAction").addEventListener("click",()=>showTab(me&&me.role==="fleet_owner"?"publish":"market"));
 $("refresh").addEventListener("click",()=>loadDashboard());
