@@ -419,4 +419,119 @@ function renderFleet() {
 }
 
 function renderBookings() {
- 
+  const q=$("bookingSearch").value.trim().toLowerCase();
+  const status=$("bookingFilter").value;
+  const rows=bookingData.filter(x=>{
+    const matchesText=[x.id,x.trader_name,x.origin,x.destination,x.truck_type].join(" ").toLowerCase().includes(q);
+    const matchesStatus=!status || String(x.status||"").toLowerCase()===status;
+    return matchesText && matchesStatus;
+  });
+
+  $("bookingRows").innerHTML=rows.length
+    ? rows.map(x=>`<tr>
+        <td><strong>#${esc(x.id)}</strong></td>
+        <td>${esc(x.trader_name)}</td>
+        <td>${esc(x.origin)} → ${esc(x.destination)}</td>
+        <td>${esc(x.truck_type)} · #${esc(x.truck_id)}</td>
+        <td>${esc(x.quantity_tonnes)} t</td>
+        <td>${esc(x.payment_status||"Not specified")}</td>
+        <td><span class="status ${statusClass(x.status)}">${esc(x.status)}</span></td>
+      </tr>`).join("")
+    : `<tr><td colspan="7" class="empty">No matching booking records.</td></tr>`;
+}
+
+function renderFleet() {
+  const q=$("fleetSearch").value.trim().toLowerCase();
+  const active=$("fleetFilter").value;
+  const rows=fleetData.filter(x=>{
+    const matchesText=[x.id,x.owner_name,x.origin,x.destination,x.truck_type].join(" ").toLowerCase().includes(q);
+    const matchesStatus=active==="all" || (active==="active" ? x.is_active : !x.is_active);
+    return matchesText && matchesStatus;
+  });
+
+  $("fleetRows").innerHTML=rows.length
+    ? rows.map(x=>{
+        const state=x.is_active ? "Active" : "Inactive";
+        return `<tr>
+          <td><strong>#${esc(x.id)} · ${esc(x.truck_type)}</strong><br>
+            <span class="muted">${esc(x.departure_date||"No departure date")}</span>
+          </td>
+          <td>${esc(x.owner_name)}</td>
+          <td>${esc(x.origin)} → ${esc(x.destination)}</td>
+          <td>${esc(x.capacity_tonnes)} t</td>
+          <td>${esc(x.available_tonnes)} t</td>
+          <td><span class="status ${statusClass(state)}">${state}</span></td>
+        </tr>`;
+      }).join("")
+    : `<tr><td colspan="6" class="empty">No matching fleet records.</td></tr>`;
+}
+
+function renderAlerts() {
+  const list=$("alertList");
+  list.replaceChildren();
+  if(!alertData.length){
+    const empty=document.createElement("p");
+    empty.className="empty";
+    empty.textContent="No pending operational items.";
+    list.append(empty);
+    return;
+  }
+  alertData.forEach(item=>{
+    const card=document.createElement("article");
+    card.className="alert-item";
+    const title=document.createElement("strong");
+    title.textContent=item.title || ("Booking #"+item.id);
+    const detail=document.createElement("p");
+    detail.className="hint";
+    detail.textContent=item.detail || "Pending booking requires review.";
+    card.append(title,detail);
+    list.append(card);
+  });
+}
+
+async function loadAll() {
+  setNotice("");
+  $("refreshButton").disabled=true;
+  $("refreshButton").textContent="Refreshing…";
+  try {
+    const [overview,fleet,bookings,alerts]=await Promise.all([
+      request("/api/admin/overview"),
+      request("/api/admin/fleet?limit=250"),
+      request("/api/admin/bookings?limit=250"),
+      request("/api/admin/alerts")
+    ]);
+    overviewData=overview;
+    fleetData=fleet.items || [];
+    bookingData=bookings.items || [];
+    alertData=alerts.items || [];
+    renderOverview();
+    renderFleet();
+    renderBookings();
+    renderAlerts();
+    $("dataNote").textContent += " · Data refreshed from the admin API.";
+  } catch(error) {
+    setNotice("Could not refresh Command Centre data: "+error.message);
+  } finally {
+    $("refreshButton").disabled=false;
+    $("refreshButton").textContent="↻ Refresh data";
+  }
+}
+
+$("refreshButton").addEventListener("click",loadAll);
+$("fleetSearch").addEventListener("input",renderFleet);
+$("fleetFilter").addEventListener("change",renderFleet);
+$("bookingSearch").addEventListener("input",renderBookings);
+$("bookingFilter").addEventListener("change",renderBookings);
+
+async function bootAdmin() {
+  if(!token){
+    showLogin();
+    return;
+  }
+  await authenticate();
+}
+
+bootAdmin();
+</script>
+</body>
+</html>
