@@ -556,6 +556,11 @@
       try {
         if (!token) throw new Error("Please sign in again before publishing.");
         const values = Object.fromEntries(new FormData(form).entries());
+        const capacity = Number(values.capacity_tonnes);
+        const available = Number(values.available_tonnes);
+        if (!Number.isFinite(capacity) || !Number.isFinite(available) || capacity <= 0 || available <= 0 || available > capacity) {
+          throw new Error("Available capacity must be greater than zero and no more than total truck capacity.");
+        }
         const payload = {
           origin: values.origin,
           destination: values.destination,
@@ -819,9 +824,12 @@
       }
     }
 
-    checkAPI();
-    restoreSession();
-    loadTrucks();
+    async function initializeHomepage() {
+      checkAPI();
+      await restoreSession();
+      await loadTrucks();
+    }
+    initializeHomepage();
   </script>
 </body>
 </html>
