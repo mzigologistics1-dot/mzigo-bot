@@ -17,7 +17,7 @@
       --bg: #08111f;
       --panel: #111e30;
       --panel2: #17263a;
-      --yellow: #ffcc00;
+      --yellow: #f26b0a;
       --text: #f5f7fb;
       --muted: #9aa9bc;
       --border: #26364b;
@@ -242,35 +242,35 @@
 
   
     /* Mzigo visual refresh */
-    :root{--bg:#07101d;--panel:#0d1b2b;--panel2:#14283b;--yellow:#f5c400;--text:#f7f9fc;--muted:#a7b5c5;--border:#203449;--green:#35d39a}
+    :root{--bg:#07101d;--panel:#0d1b2b;--panel2:#14283b;--yellow:#f26b0a;--text:#f7f9fc;--muted:#a7b5c5;--border:#203449;--green:#35d39a}
     body{background:radial-gradient(ellipse at 80% -10%,#18334a 0,transparent 42%),var(--bg);letter-spacing:-.01em}
     header{background:rgba(7,16,29,.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08)}
     .container{width:min(100% - 40px,1180px)}
     .nav{min-height:82px}
     .brand{font-size:23px;letter-spacing:-.05em}
-    .brand-mark{border-radius:12px;padding:9px 13px;box-shadow:0 8px 24px #f5c40022}
-    .hero{padding:104px 0 88px;background:radial-gradient(ellipse at 92% 35%,#f5c40012,transparent 35%),linear-gradient(135deg,#0b1b2c 0%,#07101d 65%)}
-    .tag{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #f5c40044;border-radius:99px;background:#f5c4000c;letter-spacing:1.6px}
+    .brand-mark{border-radius:12px;padding:9px 13px;box-shadow:0 8px 24px #f26b0a22}
+    .hero{padding:104px 0 88px;background:radial-gradient(ellipse at 92% 35%,#f26b0a12,transparent 35%),linear-gradient(135deg,#0b1b2c 0%,#07101d 65%)}
+    .tag{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #f26b0a44;border-radius:99px;background:#f26b0a0c;letter-spacing:1.6px}
     .tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--yellow);box-shadow:0 0 12px var(--yellow)}
     h1{font-size:clamp(42px,7.5vw,78px);letter-spacing:-.065em;line-height:1.02;max-width:850px;margin:25px 0}
-    h1 span{background:linear-gradient(90deg,#ffd943,#f5c400 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    h1 span{background:linear-gradient(90deg,#ff9a52,#f26b0a 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
     .hero p{font-size:16px;max-width:620px;color:#b4c0ce;line-height:1.85}
     .actions{gap:14px;margin-top:34px}
     .btn{border-radius:12px;padding:15px 21px;transition:transform .18s,filter .18s,background .18s}
     .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
-    .primary{box-shadow:0 10px 30px #f5c40020}
+    .primary{box-shadow:0 10px 30px #f26b0a20}
     .secondary{background:#102236;border-color:#2b4055}
     section{padding:52px 0 76px}
     h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.04em}
     .section-heading{margin-bottom:26px}
     .truck,.account-panel{background:linear-gradient(155deg,#102236,#0b1929);border:1px solid #263b50;border-radius:20px;box-shadow:0 16px 45px #00000020}
     .truck{padding:23px;transition:transform .2s,border-color .2s}
-    .truck:hover{transform:translateY(-4px);border-color:#f5c40077}
+    .truck:hover{transform:translateY(-4px);border-color:#f26b0a77}
     .route{font-size:15px;padding:12px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
     .price{color:#ffe071}
     .account-panel{padding:26px}
     .auth-form input,.auth-form select,.listing-form input,.listing-form textarea,.booking-form input{background:#071522;border-color:#2a4055;border-radius:11px;padding:13px 14px}
-    .auth-form input:focus,.auth-form select:focus,.listing-form input:focus,.listing-form textarea:focus{outline:2px solid #f5c40077}
+    .auth-form input:focus,.auth-form select:focus,.listing-form input:focus,.listing-form textarea:focus{outline:2px solid #f26b0a77}
     .empty{background:#0d1b2b;border-color:#2a4055;border-radius:18px}
     footer{background:#050c15;border-color:#1b2b3b;padding:32px 0}
     .nav-links{display:flex;align-items:center;gap:10px}
@@ -738,7 +738,7 @@
           const trackLink = document.createElement("a");
           trackLink.href = "/tracking?booking_id=" + encodeURIComponent(booking.id);
           trackLink.textContent = "View journey tracking →";
-          trackLink.style.cssText = "display:inline-block;margin-top:10px;color:#f5c400;font-weight:700;text-decoration:none;font-size:13px";
+          trackLink.style.cssText = "display:inline-block;margin-top:10px;color:#f26b0a;font-weight:700;text-decoration:none;font-size:13px";
           item.appendChild(trackLink);
           list.appendChild(item);
         });
