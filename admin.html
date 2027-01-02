@@ -247,8 +247,7 @@ async function authenticate() {
     showLogin(error.message);
     return false;
   }
-}
-$("loginForm").addEventListener("submit",async event=>{
+}$("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();
 
   const button=$("loginButton");
@@ -366,8 +365,7 @@ function renderOverview() {
   const b=d.bookings;
 
   $("metrics").innerHTML=[
-    metric("Registered users",u.total,"♙",
-      `${u.traders} traders · ${u.fleet_owners} fleet owners`),
+    metric("Registered users",u.total,"♙","All account roles"),
     metric("Active fleet listings",f.active,"▰",
       `${f.available} with available capacity`),
     metric("Total bookings",b.total,"▤",
